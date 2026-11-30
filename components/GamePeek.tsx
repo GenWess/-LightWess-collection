@@ -14,7 +14,7 @@ import { CATEGORIES, STATUS_LABEL, genreFr, type Game, type MiniProfile, type Us
 
 export type PeekRow = UserGame & { game: Game };
 const fmt = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const STATUS_COLOR: Record<string, string> = { termine: "#8B5CF6", platine: "#FFD45C", en_cours: "#3DDC97", a_faire: "#5B8CFF", abandonne: "#FF5C6C" };
+const STATUS_COLOR: Record<string, string> = { termine: "#8B5CF6", platine: "#FFD45C", en_cours: "#3DDC97", joue: "#22C3E6", a_faire: "#5B8CFF", abandonne: "#FF5C6C" };
 
 /**
  * Fiche « avis » d'un joueur sur un jeu, ouverte directement sur son profil :
@@ -62,7 +62,7 @@ export function GamePeek({ row: current, owner, onClose }: { row: PeekRow | null
                 {row.playtime_hours != null && <Fact t="Temps de jeu" v={`${row.playtime_hours} h`} />}
                 {row.difficulty != null && <Fact t="Difficulté" v={`${Number(row.difficulty).toFixed(1)} / 5`} />}
                 {row.platform && <Fact t="Plateforme" v={row.platform} />}
-                {row.started_on && <Fact t="Commencé le" v={fmt(row.started_on)} />}
+                {row.started_on && <Fact t={row.status === "joue" ? "Joué depuis" : "Commencé le"} v={fmt(row.started_on)} />}
                 {row.finished_on && <Fact t={row.status === "abandonne" ? "Abandonné le" : "Terminé le"} v={fmt(row.finished_on)} />}
               </dl>
 

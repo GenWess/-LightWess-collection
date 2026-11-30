@@ -63,7 +63,7 @@ create table public.user_games (
   user_id         uuid not null references public.profiles(id) on delete cascade,
   game_id         uuid not null references public.games(id) on delete cascade,
   status          text not null default 'a_faire'
-                  check (status in ('a_faire', 'en_cours', 'termine', 'platine', 'abandonne')),
+                  check (status in ('a_faire', 'en_cours', 'joue', 'termine', 'platine', 'abandonne')),
   rating          numeric(2,1) check (rating is null or (rating between 0.5 and 5 and rating * 2 = floor(rating * 2))),
   scores          jsonb not null default '{}',   -- {"graphismes":4.5,"histoire":5,...}
   difficulty      numeric(2,1) check (difficulty is null or difficulty between 0.5 and 5),

@@ -173,7 +173,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                 {friendsWithIt.map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-3 text-sm">
                     <a href={`/u/${f.profile.handle}`} className="font-semibold hover:underline">@{f.profile.handle}</a>
-                    <span className="text-mute">{({ a_faire: "veut y jouer", en_cours: "joue en ce moment", termine: "l'a terminé", platine: "l'a platiné", abandonne: "a abandonné" } as const)[f.status]}</span>
+                    <span className="text-mute">{({ a_faire: "veut y jouer", en_cours: "joue en ce moment", joue: "y a joué", termine: "l'a terminé", platine: "l'a platiné", abandonne: "a abandonné" } as const)[f.status]}</span>
                     {f.rating != null && <Stars value={Number(f.rating)} size={13} />}
                   </li>
                 ))}

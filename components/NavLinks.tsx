@@ -16,6 +16,7 @@ const ICONS = {
   search: <svg {...s}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
   list: <svg {...s}><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth={3} /></svg>,
   trophy: <svg {...s}><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9.5 17h5" /></svg>,
+  podium: <svg {...s}><path d="M9 21V9h6v12M3 21v-7h6M15 21v-5h6v5M2 21h20" /><path d="M12 3.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 5.6l2-.3z" /></svg>,
   shield: <svg {...s}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>,
 };
 

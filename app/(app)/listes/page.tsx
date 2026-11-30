@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ListCard from "@/components/ListCard";
 import { loadLists } from "@/lib/lists";
 import { getSessionProfile } from "@/lib/supabase/server";
@@ -27,6 +28,15 @@ export default async function Page() {
         </div>
         {!error && <NewList />}
       </div>
+
+      <Link href="/tops" className="group mb-8 flex items-center gap-4 rounded-3xl border border-[#f5b400]/30 bg-gradient-to-r from-[#f5b400]/15 via-violet/10 to-transparent p-4 transition hover:border-[#f5b400]/60 sm:p-5">
+        <span aria-hidden="true" className="shrink-0 text-2xl tracking-tight">🐾🍝🚗⭐</span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-lg">Top 10 de tout</b>
+          <span className="block text-sm text-mute">Animaux, repas, voitures, célébrités, musiques… plus de 30 thèmes, avec les images.</span>
+        </span>
+        <span aria-hidden="true" className="text-xl text-ink2 transition group-hover:translate-x-1">→</span>
+      </Link>
 
       {error ? (
         <p className="rounded-3xl border border-line bg-card/70 p-8 text-center text-mute">Les listes ne sont pas encore activées : colle le fichier <b className="text-ink">004_mise_a_jour.sql</b> dans Supabase → SQL Editor → Run.</p>

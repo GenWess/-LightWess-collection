@@ -31,7 +31,7 @@ const METRICS = {
   note: { label: "Note moyenne", unit: "★", fn: (r: Row[]) => { const v = r.filter((x) => x.rating != null); return v.length ? Math.round((v.reduce((a, x) => a + Number(x.rating), 0) / v.length) * 10) / 10 : 0; } },
 } as const;
 type MetricKey = keyof typeof METRICS;
-const VERB: Record<string, string> = { a_faire: "veut jouer à", en_cours: "joue à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
+const VERB: Record<string, string> = { a_faire: "veut jouer à", en_cours: "joue à", joue: "a joué à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
 const PAL = ["#8B5CF6", "#5B8CFF", "#3DDC97", "#FFD45C", "#FF5C8A", "#2EB6E8", "#F28C38", "#C3A3FF"];
 
 const ago = (d: string) => {

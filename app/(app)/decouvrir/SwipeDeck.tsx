@@ -16,7 +16,7 @@ export type Card = { key: string; gameId?: string; igdbId: number | null; game: 
 
 const SKIP_KEY = "lw-skip-igdb";
 const readSkips = (): number[] => { try { return JSON.parse(localStorage.getItem(SKIP_KEY) || "[]"); } catch { return []; } };
-const STATUS_TXT: Record<Status, string> = { a_faire: "veut y jouer", en_cours: "y joue", termine: "l'a fini", platine: "l'a platiné", abandonne: "a abandonné" };
+const STATUS_TXT: Record<Status, string> = { a_faire: "veut y jouer", en_cours: "y joue", joue: "y a joué", termine: "l'a fini", platine: "l'a platiné", abandonne: "a abandonné" };
 
 export default function SwipeDeck({ initial, ownedIgdb, hasFriends }: { initial: Card[]; ownedIgdb: number[]; hasFriends: boolean }) {
   const [supabase] = useState(() => createClient());

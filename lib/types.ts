@@ -15,7 +15,7 @@ export type Game = {
   dominant_color: string | null;
 };
 
-export type Status = "a_faire" | "en_cours" | "termine" | "platine" | "abandonne";
+export type Status = "a_faire" | "en_cours" | "joue" | "termine" | "platine" | "abandonne";
 
 export type UserGame = {
   id: string;
@@ -49,6 +49,7 @@ export type MiniProfile = {
 export const STATUSES: { key: Status; label: string; short: string }[] = [
   { key: "a_faire", label: "À faire", short: "À faire" },
   { key: "en_cours", label: "En cours", short: "En cours" },
+  { key: "joue", label: "Joué (jeu sans fin)", short: "∞ Joué" },
   { key: "termine", label: "Terminé", short: "Terminé" },
   { key: "platine", label: "Platine / 100 %", short: "Platine" },
   { key: "abandonne", label: "Abandonné", short: "Abandonné" },

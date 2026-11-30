@@ -21,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/fil", label: "Fil d'amis", short: "Fil", icon: "feed" },
     { href: "/collection", label: "Ma collection", short: "Collection", icon: "lib", tab: true },
     { href: "/listes", label: "Listes", icon: "list" },
+    { href: "/tops", label: "Top 10 de tout", short: "Top 10", icon: "podium" },
     { href: "/amis", label: "Amis", icon: "friends", badge: pending ?? 0 },
     { href: "/groupes", label: "Groupes", icon: "groups" },
     { href: "/classement", label: "Classement", icon: "trophy" },

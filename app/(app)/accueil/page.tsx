@@ -11,7 +11,7 @@ import { Countdown, HeroBackdrop } from "./HomeBits";
 
 export const metadata: Metadata = { title: "Accueil" };
 
-const VERB: Record<Status, string> = { a_faire: "veut jouer à", en_cours: "joue à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
+const VERB: Record<Status, string> = { a_faire: "veut jouer à", en_cours: "joue à", joue: "a joué à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
 const ago = (d: string) => {
   const s = (Date.now() - new Date(d).getTime()) / 1000;
   if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min`;

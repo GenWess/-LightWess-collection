@@ -9,7 +9,7 @@ import { ReviewCard, type ReviewRow } from "../jeu/[id]/Reviews";
 
 export const metadata: Metadata = { title: "Fil d'amis" };
 
-const VERB: Record<string, string> = { a_faire: "veut jouer à", en_cours: "joue à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
+const VERB: Record<string, string> = { a_faire: "veut jouer à", en_cours: "joue à", joue: "a joué à", termine: "a terminé", platine: "a platiné", abandonne: "a abandonné" };
 
 export default async function Page() {
   const { supabase, user } = await getSessionProfile();

@@ -39,6 +39,7 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
     setStatus(s);
     if ((s === "termine" || s === "platine") && !finished) setFinished(today());
     if (s === "en_cours" && !started) setStarted(today());
+    if (s === "joue") setFinished(""); // un jeu sans fin n'a pas de date de fin
   }
 
   async function save() {
@@ -53,7 +54,7 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
       user_id: user.id, game_id: gameId, status,
       rating: rating ?? catAvg, scores, difficulty,
       review: review.trim() || null, spoiler_text: spoilerText.trim() || null, has_spoilers: !!spoilerText.trim(),
-      started_on: started || null, finished_on: finished || null,
+      started_on: started || null, finished_on: status === "joue" ? null : finished || null,
       playtime_hours: hours ? Number(hours) : null, platform: platform || null, top_rank: top,
     };
     const { error } = await supabase.from("user_games").upsert(row, { onConflict: "user_id,game_id" });
@@ -86,8 +87,12 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5"><label htmlFor="st" className={label}>Commencé le</label><input id="st" type="date" max={today()} className={input} value={started} onChange={(e) => setStarted(e.target.value)} /></div>
-        <div className="flex flex-col gap-1.5"><label htmlFor="fi" className={label}>Fini le</label><input id="fi" type="date" max={today()} className={input} value={finished} onChange={(e) => setFinished(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5"><label htmlFor="st" className={label}>{status === "joue" ? "Joué depuis (facultatif)" : "Commencé le"}</label><input id="st" type="date" max={today()} className={input} value={started} onChange={(e) => setStarted(e.target.value)} /></div>
+        {status === "joue" ? (
+          <p className="flex items-end pb-2 text-sm text-mute">∞ Jeu sans fin : pas de date de fin à mettre.</p>
+        ) : (
+          <div className="flex flex-col gap-1.5"><label htmlFor="fi" className={label}>Fini le</label><input id="fi" type="date" max={today()} className={input} value={finished} onChange={(e) => setFinished(e.target.value)} /></div>
+        )}
         <div className="flex flex-col gap-1.5"><label htmlFor="hr" className={label}>Heures de jeu</label><input id="hr" type="number" min="0" step="0.5" inputMode="decimal" className={input} value={hours} onChange={(e) => setHours(e.target.value)} placeholder="ex. 32" /></div>
         <div className="flex flex-col gap-1.5"><label htmlFor="pf" className={label}>Plateforme</label>
           <select id="pf" className={input} value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">—</option>{PLATFORMS.map((p) => <option key={p}>{p}</option>)}</select></div>

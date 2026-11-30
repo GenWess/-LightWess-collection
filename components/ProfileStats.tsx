@@ -6,8 +6,8 @@ import { CountUp, Columns, Donut, HBars } from "./Charts";
 import { genreFr, type Game, type UserGame } from "@/lib/types";
 
 type Row = UserGame & { game: Game };
-export const STATUS_COLORS: Record<string, string> = { termine: "#8B5CF6", platine: "#FFD45C", en_cours: "#3DDC97", a_faire: "#5B8CFF", abandonne: "#FF5C6C" };
-const STATUS_TXT: Record<string, string> = { termine: "Terminés", platine: "Platine / 100 %", en_cours: "En cours", a_faire: "À faire", abandonne: "Abandonnés" };
+export const STATUS_COLORS: Record<string, string> = { termine: "#8B5CF6", platine: "#FFD45C", en_cours: "#3DDC97", joue: "#22C3E6", a_faire: "#5B8CFF", abandonne: "#FF5C6C" };
+const STATUS_TXT: Record<string, string> = { termine: "Terminés", platine: "Platine / 100 %", en_cours: "En cours", joue: "Joués (sans fin)", a_faire: "À faire", abandonne: "Abandonnés" };
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const MONTHS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
