@@ -146,7 +146,7 @@ function Picker({ rank, current, collection, onPick, onClose }: { rank: number; 
   const [q, setQ] = useState("");
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const order: Record<string, number> = { platine: 0, termine: 1, en_cours: 2, abandonne: 3, a_faire: 4 };
+    const order: Record<string, number> = { platine: 0, termine: 1, joue: 2, en_cours: 3, abandonne: 4, a_faire: 5 };
     return collection.filter((c) => !t || c.game.name.toLowerCase().includes(t)).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.game.name.localeCompare(b.game.name, "fr"));
   }, [q, collection]);
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);

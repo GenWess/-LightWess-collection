@@ -49,17 +49,22 @@ export default async function ProfilePage({ params }: Props) {
   ]);
 
   // Tout ce dont la page a besoin, chargé en même temps (page plus rapide).
-  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }] = await Promise.all([
+  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }, { count: topCount }] = await Promise.all([
     canView ? supabase.from("user_games").select("*, game:games(*)").eq("user_id", p.id).order("updated_at", { ascending: false }) : Promise.resolve({ data: [] }),
     !isMe && user && canView ? supabase.from("user_games").select("game_id").eq("user_id", user.id) : Promise.resolve({ data: [] as { game_id: string }[] }),
     supabase.from("lists").select("id", { count: "exact", head: true }).eq("user_id", p.id),
     supabase.rpc("leaderboard"),
+    supabase.from("tops").select("id", { count: "exact", head: true }).eq("user_id", p.id),
   ]);
   const rows = await withFixedCovers(supabase, (rowsData ?? []) as (UserGame & { game: Game })[]);
 
   const done = rows.filter((r) => r.status === "termine" || r.status === "platine");
   const top: (Game | null)[] = [1, 2, 3, 4, 5].map((n) => rows.find((r) => r.top_rank === n)?.game ?? null);
   const playing = rows.filter((r) => r.status === "en_cours");
+  // Jeux sans fin (Rocket League, Warframe, MMO…) : joués, mais pas « terminés ».
+  const endless = rows.filter((r) => r.status === "joue").sort((a, b) => (Number(b.playtime_hours ?? 0) - Number(a.playtime_hours ?? 0)) || b.updated_at.localeCompare(a.updated_at));
+  // Platines : les jeux à 100 %, du plus récent au plus ancien.
+  const platinum = rows.filter((r) => r.status === "platine").sort((a, b) => (b.finished_on ?? b.updated_at).localeCompare(a.finished_on ?? a.updated_at));
   const recent = done.slice().sort((a, b) => (b.finished_on ?? "").localeCompare(a.finished_on ?? "")).slice(0, 12);
   const accent = p.accent_color || "#8b5cf6";
 
@@ -162,7 +167,7 @@ export default async function ProfilePage({ params }: Props) {
         )}
       </div>
 
-      <ProfileTabs handle={p.handle!} counts={{ lists: listCount ?? undefined }} />
+      <ProfileTabs handle={p.handle!} counts={{ lists: listCount ?? undefined, tops: topCount ?? undefined, platinum: canView ? platinum.length || undefined : undefined }} />
 
       {canView ? (
         <>
@@ -170,6 +175,25 @@ export default async function ProfilePage({ params }: Props) {
             <section className="mt-7">
               <h2 className="text-xl font-bold">Top 5</h2>
               <TopFan peek={isMe ? undefined : { owner, rows: Object.fromEntries(rows.filter((r) => r.top_rank).map((r) => [r.game.id, r])) }} games={top} mine={isMe} collection={isMe ? rows.map((r) => ({ game: r.game, status: r.status })) : []} />
+            </section>
+          )}
+
+          {(platinum.length > 0 || isMe) && (
+            <section className="mt-6">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-xl font-bold"><span aria-hidden="true">🏆</span>Platines <span className="text-base font-normal text-mute">{platinum.length}</span></h2>
+                  <p className="mb-3 text-sm text-mute">{isMe ? "Tes jeux terminés à 100 %." : `Les jeux que ${name} a terminés à 100 %.`}</p>
+                </div>
+                {platinum.length > 6 && <Link href={`/u/${p.handle}/platines`} className="mb-3 shrink-0 text-sm font-semibold text-violet-hi hover:underline">Tout voir →</Link>}
+              </div>
+              {platinum.length ? (
+                <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 pt-2 sm:grid sm:grid-cols-6 sm:overflow-visible">
+                  {platinum.slice(0, 6).map((r) => (
+                    <div key={r.id} className="w-[30%] shrink-0 snap-start rounded-[18px] p-[3px] shadow-[0_0_28px_-10px_#f5b400] sm:w-auto" style={{ background: "linear-gradient(135deg,#ffe08a,#f5b400 45%,#8a5a00)" }}>{tile(r)}</div>
+                  ))}
+                </div>
+              ) : <p className="rounded-3xl border border-dashed border-[#f5b400]/30 p-5 text-center text-sm text-mute">Aucun platine pour l&apos;instant. Mets un jeu en « Platine / 100 % » et il brillera ici.</p>}
             </section>
           )}
 
@@ -220,6 +244,17 @@ export default async function ProfilePage({ params }: Props) {
                   {!playing.length && <li className="text-mute">Rien en ce moment.</li>}
                 </ul>
               </section>
+              {endless.length > 0 && (
+                <section className={panel}>
+                  <h2 className="text-lg font-bold"><span className="text-[#22C3E6]">∞</span> Joués <span className="text-base font-normal text-mute">{endless.length}</span></h2>
+                  <p className="text-sm text-mute">Jeux sans vraie fin</p>
+                  <ul className="mt-2 flex flex-col">
+                    {endless.slice(0, 6).map((r) => (
+                      <li key={r.id}><Link href={`/jeu/${r.game.id}${deQ}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-2 hover:bg-white/5"><span className="truncate">{r.game.name}</span>{r.playtime_hours ? <span className="shrink-0 text-sm text-mute">{r.playtime_hours} h</span> : null}</Link></li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           </div>
 

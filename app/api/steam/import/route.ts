@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json().catch(() => ({}))) as { profile?: string; appids?: number[]; status?: string };
-    const status = ["a_faire", "en_cours", "termine", "platine", "abandonne"].includes(body.status ?? "") ? body.status! : "a_faire";
+    const status = ["a_faire", "en_cours", "joue", "termine", "platine", "abandonne"].includes(body.status ?? "") ? body.status! : "a_faire";
     const { data: me } = await supabase.from("profiles").select("steam_id").eq("id", user.id).single();
     let steamId = me?.steam_id as string | null;
     if (body.profile) {

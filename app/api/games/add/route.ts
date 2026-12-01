@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ensureIgdbGame } from "@/lib/games-server";
 
-const STATUSES = ["a_faire", "en_cours", "termine", "platine", "abandonne"];
+const STATUSES = ["a_faire", "en_cours", "joue", "termine", "platine", "abandonne"];
 
 /** Ajoute un jeu IGDB à la base (sans doublon) et, si demandé, à la collection de l'utilisateur. */
 export async function POST(req: NextRequest) {

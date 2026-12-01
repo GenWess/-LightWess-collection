@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ensureIgdbGame } from "@/lib/games-server";
 
 export const maxDuration = 60;
-const STATUSES = ["a_faire", "en_cours", "termine", "platine", "abandonne"];
+const STATUSES = ["a_faire", "en_cours", "joue", "termine", "platine", "abandonne"];
 
 /** Ajoute plusieurs jeux IGDB à la collection en une fois (sans doublon). */
 export async function POST(req: NextRequest) {
