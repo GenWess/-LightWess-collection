@@ -74,7 +74,7 @@ export async function resolveSteamId(input: string): Promise<string> {
   return j.response.steamid as string;
 }
 
-export type OwnedGame = { appid: number; name: string; playtime_forever: number };
+export type OwnedGame = { appid: number; name: string; playtime_forever: number; playtime_2weeks?: number; rtime_last_played?: number };
 
 export async function ownedGames(steamId: string): Promise<OwnedGame[]> {
   const j = await steamApi("IPlayerService/GetOwnedGames/v1/", { steamid: steamId, include_appinfo: "1", include_played_free_games: "1" });
@@ -85,7 +85,10 @@ export async function ownedGames(steamId: string): Promise<OwnedGame[]> {
     throw new Error("Ta bibliothèque Steam est privée : dans Steam → Modifier le profil → Paramètres de confidentialité, passe « Mon profil » et « Détails des jeux » en Public. Steam peut mettre quelques minutes à appliquer le changement.");
   }
   // Certains jeux arrivent sans nom (jeux retirés de la boutique) : on leur en donne un.
-  return games.map((g) => ({ appid: g.appid, name: g.name?.trim() || `Jeu Steam ${g.appid}`, playtime_forever: g.playtime_forever ?? 0 }));
+  return games.map((g) => ({
+    appid: g.appid, name: g.name?.trim() || `Jeu Steam ${g.appid}`, playtime_forever: g.playtime_forever ?? 0,
+    playtime_2weeks: g.playtime_2weeks ?? 0, rtime_last_played: g.rtime_last_played ?? 0,
+  }));
 }
 
 const OPENID = "https://steamcommunity.com/openid/login";

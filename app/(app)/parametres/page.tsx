@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <h1 className="mb-6 text-[clamp(28px,4vw,40px)] font-bold">Paramètres</h1>
       <SettingsForm profile={profile} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <SteamImport steamId={profile.steam_id} notice={steam} />
+        <SteamImport steamId={profile.steam_id} notice={steam} autoSync={profile.steam_auto_sync !== false} syncedAt={profile.steam_synced_at ?? null} />
         <InstallApp />
       </div>
     </div>

@@ -46,6 +46,8 @@ export type Profile = {
   is_banned: boolean;
   banner_pos_x?: number | null;
   banner_pos_y?: number | null;
+  steam_auto_sync?: boolean | null;
+  steam_synced_at?: string | null;
   show_top_film?: boolean | null;
   show_top_serie?: boolean | null;
   show_top_anime?: boolean | null;

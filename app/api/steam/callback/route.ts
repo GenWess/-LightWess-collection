@@ -12,7 +12,10 @@ export async function GET(req: NextRequest) {
   const steamId = await verifySteamLogin(req.nextUrl.searchParams).catch(() => null);
   if (!steamId) return back("erreur");
 
+  const { data: before } = await supabase.from("profiles").select("steam_id").eq("id", user.id).single();
   const { error } = await supabase.from("profiles").update({ steam_id: steamId }).eq("id", user.id);
+  // Nouveau compte Steam : la synchro automatique repart de zéro (elle mémorise d'abord la bibliothèque).
+  if (!error && before?.steam_id !== steamId) await supabase.from("profiles").update({ steam_known_appids: null, steam_synced_at: null }).eq("id", user.id).then(() => null, () => null);
   if (error) return back(error.code === "23505" ? "deja-lie" : "erreur");
   return back("ok");
 }

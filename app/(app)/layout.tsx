@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import NavLinks, { type NavLink } from "@/components/NavLinks";
 import InviteResume from "@/components/InviteResume";
 import MobileChrome from "@/components/MobileChrome";
+import SteamAutoSync from "@/components/SteamAutoSync";
 import { getSessionProfile } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh">
       <InviteResume meId={user.id} />
+      {profile.steam_id && profile.steam_auto_sync !== false && <SteamAutoSync />}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col gap-1 overflow-y-auto border-r border-line bg-night/80 px-4 py-6 backdrop-blur-xl lg:flex">
         <Link href="/accueil" className="mb-4 px-2" aria-label="Lightwess Collection, accueil"><Logo size="sm" /></Link>
         <NavLinks links={links} variant="side" />
