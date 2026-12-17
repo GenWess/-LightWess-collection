@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import NavLinks, { type NavLink } from "@/components/NavLinks";
 import InviteResume from "@/components/InviteResume";
 import MobileChrome from "@/components/MobileChrome";
+import Notifs from "@/components/Notifs";
 import SteamAutoSync from "@/components/SteamAutoSync";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -15,23 +16,29 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { count: pending } = await supabase.from("friendships").select("id", { count: "exact", head: true }).eq("addressee_id", user.id).eq("status", "pending");
 
+  const { data: unread } = await supabase.rpc("unread_group_ids"); // vide si la mise à jour 010 n'est pas faite
+  const unreadGroups = ((unread ?? []) as unknown[]).map((x) => (typeof x === "string" ? x : (x as { unread_group_ids?: string }).unread_group_ids ?? "")).filter(Boolean);
+
   const links: NavLink[] = [
     { href: "/accueil", label: "Accueil", icon: "home", tab: true },
-    { href: "/explorer", label: "Explorer", icon: "search", tab: true },
-    { href: "/ecrans", label: "Films & séries", short: "Écrans", icon: "screen", tab: true },
     { href: "/fil", label: "Fil d'amis", short: "Fil", icon: "feed" },
-    { href: "/collection", label: "Ma collection", short: "Collection", icon: "lib", tab: true },
-    { href: "/listes", label: "Listes", icon: "list" },
-    { href: "/tops", label: "Top 10 de tout", short: "Top 10", icon: "podium" },
-    { href: "/amis", label: "Amis", icon: "friends", badge: pending ?? 0 },
-    { href: "/groupes", label: "Groupes", icon: "groups" },
+    { href: "/jeux", label: "Jeux vidéo", short: "Jeux", icon: "game", tab: true, section: "Catégories", match: ["/jeu"] },
+    { href: "/films", label: "Films", icon: "film" },
+    { href: "/series", label: "Séries", icon: "tv" },
+    { href: "/animes", label: "Animés", icon: "anime" },
+    { href: "/collection", label: "Ma collection de jeux", short: "Collection", icon: "lib", section: "Mes trucs" },
+    { href: `/u/${profile.handle}/ecrans`, label: "Ma vidéothèque", icon: "screen" },
+    { href: "/listes", label: "Listes & Top 10", icon: "podium", match: ["/tops"] },
+    { href: "/amis", label: "Amis", icon: "friends", badge: pending ?? 0, section: "Entre amis" },
+    { href: "/groupes", label: "Groupes", icon: "groups", dot: "groups" },
     { href: "/classement", label: "Classement", icon: "trophy" },
-    { href: `/u/${profile.handle}`, label: "Mon profil", short: "Profil", icon: "user", tab: true },
+    { href: `/u/${profile.handle}`, label: "Mon profil", short: "Profil", icon: "user", tab: true, section: "Moi" },
     { href: "/parametres", label: "Paramètres", icon: "gear" },
     ...(profile.role === "admin" ? [{ href: "/admin", label: "Modération", icon: "shield" as const }] : []),
   ];
 
   return (
+    <Notifs meId={user.id} initialGroups={unreadGroups}>
     <div className="min-h-dvh">
       <InviteResume meId={user.id} />
       {profile.steam_id && profile.steam_auto_sync !== false && <SteamAutoSync />}
@@ -59,5 +66,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </main>
 
     </div>
+    </Notifs>
   );
 }

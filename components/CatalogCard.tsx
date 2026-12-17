@@ -60,7 +60,8 @@ export function Rail({ title, hint, children, action }: { title: string; hint?: 
   const ref = useRef<HTMLDivElement>(null);
   const go = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: "smooth" });
   return (
-    <section className="mt-10">
+    // content-visibility : les rangées hors de l'écran ne sont dessinées qu'en approchant (défilement plus fluide sur téléphone).
+    <section className="mt-10 [content-visibility:auto] [contain-intrinsic-size:auto_340px]">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[22px] font-bold leading-tight">{title}</h2>

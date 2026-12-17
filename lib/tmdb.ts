@@ -208,3 +208,36 @@ export async function forYou(kind: Kind, seeds: { type: TmdbType; tmdb_id: numbe
   }
   return [...score.values()].sort((a, b) => b.n - a.n).map((x) => x.c).slice(0, 24);
 }
+
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Retrouve un titre écrit à la main (« Akira 1988 ») dans le catalogue.
+ * On cherche en français puis en anglais, et on classe : même titre exact, même année, rubrique voulue, popularité.
+ */
+export async function matchTitle(title: string, year: number | null, kind?: Kind): Promise<CardMedia[]> {
+  const q = title.slice(0, 80);
+  const [fr, en] = await Promise.all([
+    tmdb<Page>("/search/multi", { query: q, include_adult: "false" }, 86400).catch(() => ({ results: [] as TmdbItem[] })),
+    tmdb<Page>("/search/multi", { query: q, include_adult: "false", language: "en-US" }, 86400).catch(() => ({ results: [] as TmdbItem[] })),
+  ]);
+  const byKey = new Map<string, { c: CardMedia; score: number; names: string[] }>();
+  [...fr.results, ...en.results].forEach((x, i) => {
+    if ((x.media_type !== "movie" && x.media_type !== "tv") || x.adult) return;
+    const c = toCard(x, x.media_type);
+    const k = `${c.type}:${c.tmdb_id}`;
+    const cur = byKey.get(k) ?? { c, score: 0, names: [] };
+    cur.names.push(x.title ?? x.name ?? "", x.original_title ?? x.original_name ?? "");
+    cur.score = Math.max(cur.score, 20 - (i % 20) * 0.4 + Math.min(10, Math.log10((x.vote_count ?? 0) + 1) * 3));
+    byKey.set(k, cur);
+  });
+  const want = norm(title);
+  return [...byKey.values()].map((x) => {
+    let s = x.score;
+    if (x.names.some((n) => norm(n) === want)) s += 30;
+    if (year && x.c.year) s += x.c.year === year ? 40 : Math.abs(x.c.year - year) === 1 ? 15 : -25;
+    if (kind && x.c.kind === kind) s += 12;
+    if (!x.c.poster_url) s -= 8;
+    return { c: x.c, s };
+  }).sort((a, b) => b.s - a.s).map((x) => x.c).slice(0, 5);
+}

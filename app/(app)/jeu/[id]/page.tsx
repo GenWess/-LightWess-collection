@@ -11,6 +11,7 @@ import { frenchSummary } from "@/lib/summary-fr";
 import { repairSteamCovers } from "@/lib/steam-repair";
 import { CATEGORIES, STATUS_LABEL, genreFr, type Game, type MiniProfile, type UserGame } from "@/lib/types";
 import FoldEditor from "./FoldEditor";
+import QuickSearch from "@/components/QuickSearch";
 import GameEditor from "./GameEditor";
 import Reviews, { type ReviewRow } from "./Reviews";
 
@@ -29,7 +30,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { de } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user, profile } = await getSessionProfile();
 
   const { data: game } = await supabase.from("games").select("*").eq("id", id).maybeSingle();
   if (!game) notFound();
@@ -87,6 +88,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   return (
     <div className="fade-up">
       <Glow color={g.dominant_color} image={g.cover_url} />
+      <div className="mb-5"><QuickSearch mode="games" placeholder="Chercher un autre jeu…" /></div>
       <section className="relative overflow-hidden rounded-[28px] border border-line">
         {g.banner_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -149,7 +151,7 @@ export default async function GamePage({ params, searchParams }: Props) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
         <FoldEditor folded={!!focus && !mine} gameName={g.name}>
-          <GameEditor gameId={g.id} gameName={g.name} entry={(mine as UserGame | null) ?? null} topsUsed={((tops ?? []) as { top_rank: number; game_id: string }[]).filter((t) => t.game_id !== g.id).map((t) => t.top_rank)} />
+          <GameEditor steamAppid={profile?.steam_id ? g.steam_appid : null} gameId={g.id} gameName={g.name} entry={(mine as UserGame | null) ?? null} topsUsed={((tops ?? []) as { top_rank: number; game_id: string }[]).filter((t) => t.game_id !== g.id).map((t) => t.top_rank)} />
         </FoldEditor>
 
         <div className="flex flex-col gap-6">

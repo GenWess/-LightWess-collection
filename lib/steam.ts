@@ -116,3 +116,28 @@ export async function verifySteamLogin(params: URLSearchParams): Promise<string 
   const m = (params.get("openid.claimed_id") || "").match(/^https?:\/\/steamcommunity\.com\/openid\/id\/(\d{17})\/?$/);
   return m ? m[1] : null;
 }
+
+export type AchievementDates = { total: number; unlocked: number; first: string | null; last: string | null };
+/** Date du jour (heure de Paris) d'un horodatage Steam. */
+const dayOf = (unix: number) => new Date(unix * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+
+/**
+ * Succès Steam d'un joueur pour un jeu : premier succès = « commencé le », dernier = « fini le ».
+ * Renvoie null si le jeu n'a pas de succès, ou si Steam ne les montre pas (profil privé).
+ */
+export async function achievementDates(steamId: string, appid: number): Promise<AchievementDates | null> {
+  let key: string;
+  try { key = KEY(); } catch { return null; }
+  try {
+    const r = await fetch(`https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?${new URLSearchParams({ key, steamid: steamId, appid: String(appid) })}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const list = (j?.playerstats?.achievements ?? []) as { achieved: number; unlocktime: number }[];
+    if (!j?.playerstats?.success || !list.length) return null;
+    const times = list.filter((a) => a.achieved && a.unlocktime > 0).map((a) => a.unlocktime).sort((a, b) => a - b);
+    return {
+      total: list.length, unlocked: list.filter((a) => a.achieved).length,
+      first: times.length ? dayOf(times[0]) : null, last: times.length ? dayOf(times[times.length - 1]) : null,
+    };
+  } catch { return null; }
+}

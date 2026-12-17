@@ -12,7 +12,7 @@ export default function ProfileTabs({ handle, counts }: { handle: string; counts
     { href: base, label: "Profil" },
     { href: `${base}/journal`, label: "Journal", n: counts?.journal },
     { href: `${base}/listes`, label: "Listes", n: counts?.lists },
-    { href: `${base}/ecrans`, label: "🎬 Films & séries" },
+    { href: `${base}/ecrans`, label: "🎬 Films, séries, animés" },
     { href: `${base}/tops`, label: "Top 10", n: counts?.tops },
     { href: `${base}/platines`, label: "🏆 Platines", n: counts?.platinum },
   ];

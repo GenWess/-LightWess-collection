@@ -65,14 +65,14 @@ export default async function Page({ params, searchParams }: Props) {
           <ScreenTops mine={isMe} handle={p.handle!} show={show} tops={tops} candidates={candidates} link={false} />
 
           <section className="mt-8">
-            <h2 className="mb-3 text-xl font-bold">Vidéothèque</h2>
+            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Vidéothèque</h2>{isMe && <Link href="/importer" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold transition hover:bg-white/10">📥 Importer en vrac</Link>}</div>
             {rows.length || !isMe ? (
               <MediaShelf rows={rows} initialKind={isKind(sp.kind) ? sp.kind : "tous"} from={isMe ? undefined : p.handle ?? undefined} />
             ) : (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
                 <p className="text-xl font-bold">Rien pour l&apos;instant</p>
                 <p className="mx-auto mt-2 max-w-md text-mute">Ajoute les films, séries et animés que tu as vus (ou que tu veux voir) et note-les.</p>
-                <Link href="/ecrans" className={`${btnPrimary} mt-4`}>Aller aux films &amp; séries</Link>
+                <div className="mt-4 flex flex-wrap justify-center gap-2"><Link href="/importer" className={btnPrimary}>📥 Tout importer d&apos;un coup</Link><Link href="/films" className="inline-flex min-h-11 items-center rounded-2xl border border-white/15 px-5 font-semibold">Parcourir les films</Link></div>
               </div>
             )}
           </section>

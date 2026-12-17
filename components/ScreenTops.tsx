@@ -10,7 +10,7 @@ import { Stars } from "./Stars";
 import { input } from "./ui";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
-import { KIND, KINDS, MEDIA_STATUS_LABEL, type Kind, type Media, type MediaStatus } from "@/lib/media";
+import { KIND, KINDS, KIND_PATH, MEDIA_STATUS_LABEL, type Kind, type Media, type MediaStatus } from "@/lib/media";
 
 export type TopItem = Media & { rating: number | null };
 export type Candidate = { media: Media; rating: number | null; status: MediaStatus };
@@ -247,7 +247,7 @@ function Picker({ kind, items, candidates, onClose, onAssign }: {
           </ul>
         ) : (
           <div className="p-6 text-center text-sm text-mute">
-            {candidates.length ? "Aucun titre ne correspond." : <>Ajoute d&apos;abord des {k.label.toLowerCase()} que tu as vus. <Link href={`/ecrans?kind=${kind}`} className="font-semibold text-violet-hi hover:underline">Aller aux {k.label.toLowerCase()} →</Link></>}
+            {candidates.length ? "Aucun titre ne correspond." : <>Ajoute d&apos;abord des {k.label.toLowerCase()} que tu as vus. <Link href={KIND_PATH[kind]} className="font-semibold text-violet-hi hover:underline">Aller aux {k.label.toLowerCase()} →</Link></>}
           </div>
         )}
       </div>

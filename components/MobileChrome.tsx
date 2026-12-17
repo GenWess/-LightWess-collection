@@ -12,9 +12,9 @@ import type { NavLink } from "./NavLinks";
 const s = { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 const TABS = [
   { href: "/accueil", label: "Accueil", icon: <svg {...s}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg> },
-  { href: "/ecrans", label: "Écrans", icon: <svg {...s}><rect x="3" y="5" width="18" height="13" rx="2.5" /><path d="M8 21h8M10.5 9.5v5l4-2.5z" /></svg> },
+  { href: "/jeux", label: "Jeux", also: ["/jeu"], icon: <svg {...s}><path d="M7.5 7h9a5 5 0 0 1 4.8 6.4l-1 3.4a2.4 2.4 0 0 1-4 1L14 15.5h-4l-2.3 2.3a2.4 2.4 0 0 1-4-1l-1-3.4A5 5 0 0 1 7.5 7z" /><path d="M8 10v3M6.5 11.5h3M15.5 11h.01M17.5 12.5h.01" /></svg> },
   null, // bouton « + » au centre
-  { href: "/collection", label: "Collection", icon: <svg {...s}><rect x="3" y="3" width="7" height="9" rx="2" /><rect x="14" y="3" width="7" height="9" rx="2" /><rect x="3" y="15" width="7" height="6" rx="2" /><rect x="14" y="15" width="7" height="6" rx="2" /></svg> },
+  { href: "/films", label: "Écrans", also: ["/series", "/animes", "/ecran"], icon: <svg {...s}><rect x="3" y="5" width="18" height="13" rx="2.5" /><path d="M8 21h8M10.5 9.5v5l4-2.5z" /></svg> },
   { href: "__profil", label: "Profil", icon: <svg {...s}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg> },
 ];
 
@@ -47,7 +47,8 @@ export default function MobileChrome({ links, pending, handle }: { links: NavLin
   useEffect(() => { setHidden(false); document.documentElement.style.setProperty("--mh", "calc(60px + env(safe-area-inset-top))"); }, [path]);
 
   const href = (h: string) => (h === "__profil" ? `/u/${handle}` : h);
-  const isOn = (h: string) => { const x = href(h); return path === x || path.startsWith(x + "/"); };
+  const at = (x: string) => path === x || path.startsWith(x + "/");
+  const isOn = (h: string) => at(href(h)) || (TABS.find((t) => t?.href === h)?.also ?? []).some(at);
 
   return (
     <>
@@ -60,12 +61,12 @@ export default function MobileChrome({ links, pending, handle }: { links: NavLin
             <span className="font-display text-sm font-bold tracking-[0.14em]">LIGHTWESS</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link href="/explorer" aria-label="Explorer et chercher des jeux" className={`grid h-10 w-10 place-items-center rounded-full border ${isOn("/explorer") ? "border-violet bg-violet/20 text-ink" : "border-white/15 text-ink2"}`}>
+            <Link href="/jeux" aria-label="Chercher un jeu" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-ink2">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
             </Link>
             <Link href="/amis" aria-label={`Amis${pending ? ` (${pending} demande${pending > 1 ? "s" : ""})` : ""}`} className="relative grid h-10 w-10 place-items-center rounded-full border border-white/15 text-ink2">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5" /><path d="M19 8v6M16 11h6" /></svg>
-              {pending ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-violet px-1 text-[10px] font-bold text-white">{pending}</span> : null}
+              {pending ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-no px-1 text-[10px] font-bold text-white">{pending}</span> : null}
             </Link>
             <MobileMenu links={links} />
           </div>

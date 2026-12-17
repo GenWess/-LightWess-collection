@@ -39,10 +39,8 @@ export function Stars({ value, size = 15 }: { value: number | null; size?: numbe
  * - Au survol, l'aperçu s'affiche avant de cliquer, avec la note en chiffres et en mots.
  * - Clavier : flèches = ±0,5, Suppr = effacer.
  */
-export function StarInput({ value, onChange, label, size = 28, hint = false, compact = false }: {
+export function StarInput({ value, onChange, label, size = 28, compact = false }: {
   value: number | null; onChange: (v: number | null) => void; label: string; size?: number;
-  /** Affiche l'astuce « moitié d'étoile » sous les étoiles. */
-  hint?: boolean;
   /** Version courte (catégories) : juste le chiffre à droite. */
   compact?: boolean;
 }) {
@@ -115,12 +113,6 @@ export function StarInput({ value, onChange, label, size = 28, hint = false, com
           )}
         </div>
       </div>
-      {hint && (
-        <p className="text-xs leading-relaxed text-mute">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" className="mr-1 inline-block -translate-y-px align-middle"><path d={PATH} fill="currentColor" opacity=".25" /><path d={PATH} fill={GOLD} style={{ clipPath: "inset(0 50% 0 0)" }} /></svg>
-          Demi-étoiles possibles : touche la <b className="font-semibold text-ink2">moitié gauche</b> d&apos;une étoile, ou glisse le doigt dessus.
-        </p>
-      )}
     </div>
   );
 }

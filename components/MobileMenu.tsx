@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import NavLinks, { type NavLink } from "./NavLinks";
+import { useNotifs } from "./Notifs";
 import Portal from "./Portal";
 
 /** Menu complet sur téléphone (toutes les pages qui ne tiennent pas dans la barre du bas). */
@@ -11,12 +12,13 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
-  const badge = links.some((l) => l.badge);
+  const { groups } = useNotifs();
+  const badge = links.some((l) => l.badge) || groups.size > 0;
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open} className="relative grid h-9 w-9 place-items-center rounded-full border border-white/15 text-ink2">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        {badge && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-violet" />}
+        {badge && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-no" />}
       </button>
       <Portal>
       <AnimatePresence>

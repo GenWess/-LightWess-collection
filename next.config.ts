@@ -13,9 +13,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "image.tmdb.org" },
     ],
   },
-  // Le swipe « Découvrir » a été retiré : les anciens liens ramènent à l'accueil.
+  // Anciennes adresses : on renvoie vers les nouvelles pages.
   async redirects() {
-    return [{ source: "/decouvrir", destination: "/accueil", permanent: false }];
+    return [
+      { source: "/decouvrir", destination: "/accueil", permanent: false },
+      // « Explorer » est devenu la rubrique « Jeux vidéo ».
+      { source: "/explorer", destination: "/jeux", permanent: false },
+    ];
   },
 };
 

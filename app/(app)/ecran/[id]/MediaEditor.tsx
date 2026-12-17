@@ -6,7 +6,7 @@ import { StarInput } from "@/components/Stars";
 import { btnDanger, btnPrimary, input, label } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
-import { KIND, MEDIA_CATEGORIES, WATCH_PLATFORMS, statusesFor, type Kind, type MediaStatus, type TmdbType, type UserMedia } from "@/lib/media";
+import { KIND, KIND_PATH, MEDIA_CATEGORIES, WATCH_PLATFORMS, statusesFor, type Kind, type MediaStatus, type TmdbType, type UserMedia } from "@/lib/media";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -69,7 +69,7 @@ export default function MediaEditor({ mediaId, title, kind, type, entry, topsUse
     setBusy(true);
     await supabase.from("user_media").delete().eq("id", entry.id);
     toast(`${title} retiré`, "info");
-    router.push("/ecrans?kind=" + kind);
+    router.push(KIND_PATH[kind]);
     router.refresh();
   }
 
@@ -97,7 +97,7 @@ export default function MediaEditor({ mediaId, title, kind, type, entry, topsUse
       <div className="border-t border-line pt-4">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Ma note <span className="text-sm font-normal text-mute">sur 5</span></span>
-          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} hint />
+          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} />
           {rating == null && catAvg != null && <p className="text-xs text-mute">Calculée d&apos;après tes notes par catégorie. Touche les étoiles pour la changer.</p>}
         </div>
         <button type="button" onClick={() => setDetails((d) => !d)} className="mt-3 text-sm font-semibold text-violet-hi hover:underline" aria-expanded={details}>

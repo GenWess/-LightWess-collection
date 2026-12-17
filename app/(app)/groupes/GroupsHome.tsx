@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
+import { Dot, useNotifs } from "@/components/Notifs";
 import { btnGhost, btnPrimary, input, label } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
@@ -15,6 +16,7 @@ const COLORS = ["#8B5CF6", "#F28C38", "#FF5C8A", "#5B8CFF", "#3DDC97", "#E5C14B"
 
 export default function GroupsHome({ groups }: { groups: GroupCard[] }) {
   const router = useRouter();
+  const { groups: unread } = useNotifs();
   const [mode, setMode] = useState<"none" | "create" | "join">(groups.length ? "none" : "create");
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
@@ -96,7 +98,8 @@ export default function GroupsHome({ groups }: { groups: GroupCard[] }) {
                 <div className="relative flex items-center gap-4">
                   <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-cover bg-center font-display text-2xl font-bold text-white" style={{ background: g.avatar_url ? undefined : `linear-gradient(135deg, ${g.color}, #1a1426)`, backgroundImage: g.avatar_url ? `url("${g.avatar_url}")` : undefined }}>{g.avatar_url ? null : g.name[0].toUpperCase()}</span>
                   <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold">{g.name}</h2>
+                    <h2 className="flex items-center gap-2 truncate text-lg font-bold">{g.name}{unread.has(g.id) && <Dot />}</h2>
+                    {unread.has(g.id) && <p className="text-xs font-semibold text-no">Nouveaux messages</p>}
                     <p className="text-sm text-mute">{g.members} membre{g.members > 1 ? "s" : ""}{g.role !== "member" ? ` · ${g.role === "owner" ? "créateur" : "admin"}` : ""}</p>
                   </div>
                 </div>

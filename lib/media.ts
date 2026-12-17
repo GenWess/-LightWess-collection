@@ -145,3 +145,6 @@ export const mediaToCard = (m: Media): CardMedia => ({
 
 /** Largeur d'une affiche dans une rangée qui défile. */
 export const railItem = "w-[38%] shrink-0 snap-start sm:w-[150px] lg:w-[168px]";
+
+/** Chaque rubrique a sa propre page dans le menu. */
+export const KIND_PATH: Record<Kind, string> = { film: "/films", serie: "/series", anime: "/animes" };

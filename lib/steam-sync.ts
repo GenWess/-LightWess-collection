@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ownedGames, steamCover, steamHeader, type OwnedGame } from "./steam";
+import { achievementDates, ownedGames, steamCover, steamHeader, type OwnedGame } from "./steam";
 
-export type SyncResult = { added: string[]; started: string[]; hours: number; baseline?: boolean };
+export type SyncResult = { added: string[]; started: string[]; hours: number; baseline?: boolean; dates?: number };
 
 const hoursOf = (min: number) => (min ? Math.round((min / 60) * 10) / 10 : null);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -80,5 +80,35 @@ export async function syncSteam(supabase: SupabaseClient, userId: string, steamI
   }
 
   await supabase.from("profiles").update({ steam_synced_at: new Date().toISOString(), steam_known_appids: owned.map((g) => g.appid) }).eq("id", userId);
+  res.dates = await fillDatesFromAchievements(supabase, userId, steamId);
   return res;
+}
+
+/**
+ * Dates de début / fin d'après les succès Steam, pour les jeux qui n'en ont pas encore.
+ * Premier succès débloqué = « Commencé le », dernier succès = « Fini le » (si le jeu est Terminé ou Platine).
+ * On en traite quelques-uns à chaque visite (Steam limite les demandes) : toute la collection se remplit petit à petit.
+ * Chaque jeu n'est vérifié qu'une fois. On n'écrase jamais une date déjà remplie.
+ */
+export async function fillDatesFromAchievements(supabase: SupabaseClient, userId: string, steamId: string, max = 12): Promise<number> {
+  const { data, error } = await supabase.from("user_games")
+    .select("id, status, started_on, finished_on, game:games!inner(steam_appid)")
+    .eq("user_id", userId).eq("steam_dates_checked", false).neq("status", "a_faire")
+    .order("updated_at", { ascending: false }).limit(600);
+  if (error) return 0; // mise à jour 011 pas encore faite
+  const todo = ((data ?? []) as unknown as { id: string; status: string; started_on: string | null; finished_on: string | null; game: { steam_appid: number | null } }[])
+    .filter((r) => r.game?.steam_appid && (!r.started_on || ((r.status === "termine" || r.status === "platine") && !r.finished_on)))
+    .slice(0, max);
+  let filled = 0;
+  for (let i = 0; i < todo.length; i += 4) {
+    await Promise.all(todo.slice(i, i + 4).map(async (r) => {
+      const d = await achievementDates(steamId, r.game.steam_appid!);
+      const patch: Record<string, unknown> = { steam_dates_checked: true };
+      if (d?.first && !r.started_on) patch.started_on = d.first;
+      if (d?.last && !r.finished_on && (r.status === "termine" || r.status === "platine")) patch.finished_on = d.last;
+      if (Object.keys(patch).length > 1) filled++;
+      await supabase.from("user_games").update(patch).eq("id", r.id);
+    }));
+  }
+  return filled;
 }

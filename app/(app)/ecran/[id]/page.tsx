@@ -14,6 +14,9 @@ import { details, toCard, toMediaRow, tmdbReady } from "@/lib/tmdb";
 import type { MiniProfile } from "@/lib/types";
 import FoldEditor from "../../jeu/[id]/FoldEditor";
 import MediaEditor from "./MediaEditor";
+import KindChanger from "./KindChanger";
+import QuickSearch from "@/components/QuickSearch";
+import KindSwitch from "../../ecrans/KindSwitch";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ de?: string }> };
 
@@ -93,6 +96,11 @@ export default async function MediaPage({ params, searchParams }: Props) {
   return (
     <div className="fade-up">
       <Glow color={m.dominant_color} image={m.poster_url} />
+      {/* Passer à un autre titre ou à une autre rubrique sans revenir en arrière */}
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <KindSwitch kind={m.kind} />
+        <div className="min-w-0 flex-1"><QuickSearch mode="media" placeholder="Chercher un autre film, série ou animé…" /></div>
+      </div>
 
       <section className="relative overflow-hidden rounded-[28px] border border-line">
         {m.backdrop_url && (
@@ -105,12 +113,12 @@ export default async function MediaPage({ params, searchParams }: Props) {
           <Poster m={m} className="w-36 shadow-2xl sm:w-full" fs={40} priority />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink2">
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold">{k.emoji} {k.one.charAt(0).toUpperCase() + k.one.slice(1)}</span>
               {facts.join(" · ")}
             </p>
             <h1 className="mt-1 text-balance text-[clamp(28px,4.5vw,48px)] font-bold leading-[1.03]">{m.title}</h1>
             {m.original_title && m.original_title !== m.title && <p className="text-sm text-mute">{m.original_title}</p>}
-            {director && <p className="mt-1 text-sm text-mute">{m.tmdb_type === "movie" ? "Réalisé par" : "Créé par"} <span className="font-semibold text-ink2">{director}</span></p>}
+            <div className="mt-3"><KindChanger mediaId={m.id} kind={m.kind} type={m.tmdb_type} /></div>
+            {director && <p className="mt-2 text-sm text-mute">{m.tmdb_type === "movie" ? "Réalisé par" : "Créé par"} <span className="font-semibold text-ink2">{director}</span></p>}
             <div className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
               <div><b className="block font-display text-3xl text-violet-hi">{friendAvg != null ? fmtNote(Math.round(friendAvg * 10) / 10) : "–"}</b><span className="text-xs text-mute">moyenne amis</span></div>
               <div><b className="block font-display text-3xl">{st?.avg_rating != null ? fmtNote(Math.round(Number(st.avg_rating) * 10) / 10) : "–"}</b><span className="text-xs text-mute">sur Lightwess</span></div>

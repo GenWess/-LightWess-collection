@@ -9,11 +9,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/connexion", req.url));
   const id = Number(tmdbId);
-  if ((type !== "movie" && type !== "tv") || !Number.isInteger(id) || id <= 0) return NextResponse.redirect(new URL("/ecrans", req.url));
+  if ((type !== "movie" && type !== "tv") || !Number.isInteger(id) || id <= 0) return NextResponse.redirect(new URL("/films", req.url));
   try {
     const mediaId = await ensureMedia(supabase, type, id);
     return NextResponse.redirect(new URL(`/ecran/${mediaId}`, req.url));
   } catch {
-    return NextResponse.redirect(new URL("/ecrans?erreur=1", req.url));
+    return NextResponse.redirect(new URL("/films?erreur=1", req.url));
   }
 }

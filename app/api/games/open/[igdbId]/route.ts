@@ -9,11 +9,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ igdb
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/connexion", req.url));
   const id = Number(igdbId);
-  if (!Number.isInteger(id) || id <= 0) return NextResponse.redirect(new URL("/explorer", req.url));
+  if (!Number.isInteger(id) || id <= 0) return NextResponse.redirect(new URL("/jeux", req.url));
   try {
     const gameId = await ensureIgdbGame(supabase, id);
     return NextResponse.redirect(new URL(`/jeu/${gameId}`, req.url));
   } catch {
-    return NextResponse.redirect(new URL("/explorer?erreur=1", req.url));
+    return NextResponse.redirect(new URL("/jeux?erreur=1", req.url));
   }
 }

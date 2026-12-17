@@ -3,6 +3,7 @@ import TopCard from "@/components/TopCard";
 import { loadTops } from "@/lib/tops";
 import { getSessionProfile } from "@/lib/supabase/server";
 import ThemePicker from "./ThemePicker";
+import ListsTabs from "@/components/ListsTabs";
 
 export const metadata: Metadata = { title: "Top 10" };
 
@@ -21,10 +22,7 @@ export default async function Page() {
 
   return (
     <div className="fade-up">
-      <div className="mb-6">
-        <p className="text-sm font-semibold text-mute">Animaux, plats, voitures, célébrités… tout sauf les jeux</p>
-        <h1 className="text-[clamp(28px,4vw,40px)] font-bold">Top 10 de tout</h1>
-      </div>
+      <ListsTabs />
 
       {error ? (
         <p className="rounded-3xl border border-line bg-card/70 p-8 text-center text-mute">Les top 10 ne sont pas encore activés : colle le fichier <b className="text-ink">005_top10.sql</b> dans Supabase → SQL Editor → Run.</p>

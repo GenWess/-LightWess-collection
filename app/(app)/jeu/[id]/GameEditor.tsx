@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StarInput } from "@/components/Stars";
 import { btnDanger, btnPrimary, input, label } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -9,7 +9,10 @@ import { CATEGORIES, PLATFORMS, STATUSES, type Status, type UserGame } from "@/l
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function GameEditor({ gameId, gameName, entry, topsUsed }: { gameId: string; gameName: string; entry: UserGame | null; topsUsed: number[] }) {
+type Ach = { total: number; unlocked: number; first: string | null; last: string | null };
+const fmtD = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+
+export default function GameEditor({ gameId, gameName, entry, topsUsed, steamAppid }: { gameId: string; gameName: string; entry: UserGame | null; topsUsed: number[]; steamAppid?: number | null }) {
   const router = useRouter();
   const supabase = createClient();
   const [status, setStatus] = useState<Status | null>(entry?.status ?? null);
@@ -28,6 +31,21 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
   const [top, setTop] = useState<number | null>(entry?.top_rank ?? null);
   const [details, setDetails] = useState(Object.keys(entry?.scores ?? {}).length > 0);
   const [busy, setBusy] = useState(false);
+  // Succès Steam : premier = commencé, dernier = fini. Les dates vides se remplissent toutes seules.
+  const [ach, setAch] = useState<Ach | null>(null);
+  const [fromSteam, setFromSteam] = useState<{ start?: boolean; end?: boolean }>({});
+  useEffect(() => {
+    if (!steamAppid) return;
+    let alive = true;
+    fetch(`/api/steam/achievements?appid=${steamAppid}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const d = j?.dates as Ach | null;
+      if (!alive || !d) return;
+      setAch(d);
+      if (d.first && !entry?.started_on) { setStarted((v) => v || d.first!); setFromSteam((f) => ({ ...f, start: true })); }
+    }).catch(() => null);
+    return () => { alive = false; };
+  }, [steamAppid, entry?.started_on]);
+  const endFromSteam = () => { if (ach?.last) { setFinished(ach.last); setFromSteam((f) => ({ ...f, end: true })); } };
   const [msg, setMsg] = useState("");
 
   const catAvg = (() => {
@@ -37,7 +55,9 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
 
   function pickStatus(s: Status) {
     setStatus(s);
-    if ((s === "termine" || s === "platine") && !finished) setFinished(today());
+    if ((s === "termine" || s === "platine") && !finished) {
+      if (ach?.last) { setFinished(ach.last); setFromSteam((f) => ({ ...f, end: true })); } else setFinished(today());
+    }
     if (s === "en_cours" && !started) setStarted(today());
     if (s === "joue") setFinished(""); // un jeu sans fin n'a pas de date de fin
   }
@@ -87,21 +107,34 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5"><label htmlFor="st" className={label}>{status === "joue" ? "Joué depuis (facultatif)" : "Commencé le"}</label><input id="st" type="date" max={today()} className={input} value={started} onChange={(e) => setStarted(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5"><label htmlFor="st" className={label}>{status === "joue" ? "Joué depuis (facultatif)" : "Commencé le"}{fromSteam.start && <SteamTag />}</label><input id="st" type="date" max={today()} className={input} value={started} onChange={(e) => setStarted(e.target.value)} /></div>
         {status === "joue" ? (
           <p className="flex items-end pb-2 text-sm text-mute">∞ Jeu sans fin : pas de date de fin à mettre.</p>
         ) : (
-          <div className="flex flex-col gap-1.5"><label htmlFor="fi" className={label}>Fini le</label><input id="fi" type="date" max={today()} className={input} value={finished} onChange={(e) => setFinished(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5"><label htmlFor="fi" className={label}>Fini le{fromSteam.end && <SteamTag />}</label><input id="fi" type="date" max={today()} className={input} value={finished} onChange={(e) => setFinished(e.target.value)} /></div>
         )}
         <div className="flex flex-col gap-1.5"><label htmlFor="hr" className={label}>Heures de jeu</label><input id="hr" type="number" min="0" step="0.5" inputMode="decimal" className={input} value={hours} onChange={(e) => setHours(e.target.value)} placeholder="ex. 32" /></div>
         <div className="flex flex-col gap-1.5"><label htmlFor="pf" className={label}>Plateforme</label>
           <select id="pf" className={input} value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">—</option>{PLATFORMS.map((p) => <option key={p}>{p}</option>)}</select></div>
       </div>
 
+      {ach && (
+        <div className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-white/[.03] px-3 py-2.5 text-sm">
+          <span className="font-semibold">🏆 {ach.unlocked}/{ach.total} succès Steam</span>
+          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[#FFD45C]" style={{ width: `${(ach.unlocked / ach.total) * 100}%` }} /></span>
+          {ach.first && <span className="text-mute">1<sup>er</sup> le {fmtD(ach.first)}</span>}
+          {ach.last && ach.last !== ach.first && <span className="text-mute">dernier le {fmtD(ach.last)}</span>}
+          <span className="flex flex-wrap gap-2 sm:ml-auto">
+            {ach.last && finished !== ach.last && status !== "joue" && <button type="button" onClick={endFromSteam} className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/10">Fini le {fmtD(ach.last)}</button>}
+            {ach.unlocked === ach.total && status !== "platine" && <button type="button" onClick={() => pickStatus("platine")} className="rounded-full bg-[#FFD45C] px-3 py-1 text-xs font-bold text-night">100 % → Platine</button>}
+          </span>
+        </div>
+      )}
+
       <div className="border-t border-line pt-4">
         <div className="flex flex-col gap-1">
           <span className="font-semibold">Ma note <span className="text-sm font-normal text-mute">sur 5</span></span>
-          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} hint />
+          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} />
           {rating == null && catAvg != null && <p className="text-xs text-mute">Calculée d&apos;après tes notes par catégorie. Touche les étoiles pour la changer.</p>}
         </div>
         <button type="button" onClick={() => setDetails((d) => !d)} className="mt-2 text-sm font-semibold text-violet-hi hover:underline">
@@ -158,4 +191,8 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
       </div>
     </section>
   );
+}
+
+function SteamTag() {
+  return <span className="ml-1.5 rounded-md bg-[#1b2838] px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-[#66c0f4]">via Steam</span>;
 }
