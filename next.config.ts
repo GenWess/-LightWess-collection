@@ -10,7 +10,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" },
       { protocol: "https", hostname: "shared.cloudflare.steamstatic.com" },
       { protocol: "https", hostname: "*.supabase.co" },
+      { protocol: "https", hostname: "image.tmdb.org" },
     ],
+  },
+  // Le swipe « Découvrir » a été retiré : les anciens liens ramènent à l'accueil.
+  async redirects() {
+    return [{ source: "/decouvrir", destination: "/accueil", permanent: false }];
   },
 };
 

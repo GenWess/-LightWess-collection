@@ -46,5 +46,8 @@ export type Profile = {
   is_banned: boolean;
   banner_pos_x?: number | null;
   banner_pos_y?: number | null;
+  show_top_film?: boolean | null;
+  show_top_serie?: boolean | null;
+  show_top_anime?: boolean | null;
   created_at: string;
 };

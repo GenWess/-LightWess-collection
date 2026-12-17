@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const s = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 const ICONS = {
-  swipe: <svg {...s}><rect x="6" y="3" width="12" height="17" rx="3" /><path d="M3 7v11M21 7v11" /></svg>,
+  screen: <svg {...s}><rect x="3" y="5" width="18" height="13" rx="2.5" /><path d="M8 21h8M10.5 9.5v5l4-2.5z" /></svg>,
   feed: <svg {...s}><path d="M4 6h16M4 12h16M4 18h10" /></svg>,
   lib: <svg {...s}><rect x="3" y="3" width="7" height="9" rx="2" /><rect x="14" y="3" width="7" height="9" rx="2" /><rect x="3" y="15" width="7" height="6" rx="2" /><rect x="14" y="15" width="7" height="6" rx="2" /></svg>,
   friends: <svg {...s}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5" /><circle cx="17" cy="9" r="2.5" /><path d="M17 14c2.5 0 4 1.5 4.6 4" /></svg>,
@@ -23,7 +23,7 @@ const ICONS = {
 export type NavLink = { href: string; label: string; short?: string; icon: keyof typeof ICONS; badge?: number; tab?: boolean };
 
 /** Pages principales préchargées en entier : y aller est instantané. */
-const WARM = ["/accueil", "/explorer", "/decouvrir", "/collection", "/u/"];
+const WARM = ["/accueil", "/explorer", "/ecrans", "/collection", "/u/"];
 
 export default function NavLinks({ links, variant }: { links: NavLink[]; variant: "side" | "tab" }) {
   const path = usePathname();

@@ -10,6 +10,8 @@ import CopyLink from "@/components/CopyLink";
 import ProfileTabs from "@/components/ProfileTabs";
 import GameBrowser from "@/components/GameBrowser";
 import PeekTile from "@/components/GamePeek";
+import ScreenTops, { type Candidate, type TopItem } from "@/components/ScreenTops";
+import { KINDS, type Kind, type Media, type UserMedia } from "@/lib/media";
 import { panel } from "@/components/ui";
 import { badgesFor, nameClass, normalize } from "@/lib/ranking";
 import { createClient, type Profile } from "@/lib/supabase/server";
@@ -49,13 +51,25 @@ export default async function ProfilePage({ params }: Props) {
   ]);
 
   // Tout ce dont la page a besoin, chargé en même temps (page plus rapide).
-  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }, { count: topCount }] = await Promise.all([
+  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }, { count: topCount }, { data: mediaData }] = await Promise.all([
     canView ? supabase.from("user_games").select("*, game:games(*)").eq("user_id", p.id).order("updated_at", { ascending: false }) : Promise.resolve({ data: [] }),
     !isMe && user && canView ? supabase.from("user_games").select("game_id").eq("user_id", user.id) : Promise.resolve({ data: [] as { game_id: string }[] }),
     supabase.from("lists").select("id", { count: "exact", head: true }).eq("user_id", p.id),
     supabase.rpc("leaderboard"),
     supabase.from("tops").select("id", { count: "exact", head: true }).eq("user_id", p.id),
+    // Films / séries / animés : tout pour soi (pour composer ses tops), seulement les tops pour les autres.
+    canView
+      ? (isMe ? supabase.from("user_media").select("rating, status, top_rank, kind, media:media(*)").eq("user_id", p.id).neq("status", "a_voir")
+        : supabase.from("user_media").select("rating, status, top_rank, kind, media:media(*)").eq("user_id", p.id).not("top_rank", "is", null))
+      : Promise.resolve({ data: [] }),
   ]);
+  const mediaRows = ((mediaData ?? []) as unknown as (Pick<UserMedia, "rating" | "status" | "top_rank" | "kind"> & { media: Media | null })[]).filter((r) => r.media);
+  const screenTops = Object.fromEntries(KINDS.map(({ key }) => [key, [1, 2, 3, 4, 5].map((n) => {
+    const r = mediaRows.find((x) => x.kind === key && x.top_rank === n);
+    return r ? ({ ...r.media!, rating: r.rating != null ? Number(r.rating) : null } as TopItem) : null;
+  })])) as Record<Kind, (TopItem | null)[]>;
+  const screenCandidates = isMe ? (Object.fromEntries(KINDS.map(({ key }) => [key, mediaRows.filter((r) => r.kind === key).map((r) => ({ media: r.media!, rating: r.rating != null ? Number(r.rating) : null, status: r.status }))])) as Record<Kind, Candidate[]>) : undefined;
+  const screenShow = { film: p.show_top_film !== false, serie: p.show_top_serie !== false, anime: p.show_top_anime !== false };
   const rows = await withFixedCovers(supabase, (rowsData ?? []) as (UserGame & { game: Game })[]);
 
   const done = rows.filter((r) => r.status === "termine" || r.status === "platine");
@@ -178,6 +192,8 @@ export default async function ProfilePage({ params }: Props) {
             </section>
           )}
 
+          <ScreenTops mine={isMe} handle={p.handle!} show={screenShow} tops={screenTops} candidates={screenCandidates} />
+
           {(platinum.length > 0 || isMe) && (
             <section className="mt-6">
               <div className="flex items-end justify-between gap-3">
@@ -185,7 +201,7 @@ export default async function ProfilePage({ params }: Props) {
                   <h2 className="flex items-center gap-2 text-xl font-bold"><span aria-hidden="true">🏆</span>Platines <span className="text-base font-normal text-mute">{platinum.length}</span></h2>
                   <p className="mb-3 text-sm text-mute">{isMe ? "Tes jeux terminés à 100 %." : `Les jeux que ${name} a terminés à 100 %.`}</p>
                 </div>
-                {platinum.length > 6 && <Link href={`/u/${p.handle}/platines`} className="mb-3 shrink-0 text-sm font-semibold text-violet-hi hover:underline">Tout voir →</Link>}
+                {platinum.length > 1 && <Link href={`/u/${p.handle}/platines`} className="mb-3 shrink-0 text-sm font-semibold text-violet-hi hover:underline">{platinum.length > 6 ? "Tout voir" : "Trier"} →</Link>}
               </div>
               {platinum.length ? (
                 <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 pt-2 sm:grid sm:grid-cols-6 sm:overflow-visible">

@@ -1,0 +1,26 @@
+LIGHTWESS COLLECTION — mises à jour 007 + 008 : films, séries, animés, étoiles, tri des platines
+==================================================================================
+
+À faire dans cet ordre (environ 10 minutes) :
+
+1) SUPABASE
+   Supabase → SQL Editor → New query → colle tout le fichier 007_films_series_animes.sql → Run.
+   (On peut le relancer sans risque. Il supprime aussi les données du swipe, qui n'existe plus.)
+   Ensuite, nouvelle requête : colle 008_rarete_platines.sql → Run (rareté des platines).
+
+2) CLÉ TMDB (gratuite, pour les affiches, les dates et les recommandations)
+   - Crée un compte sur https://www.themoviedb.org
+   - Ton avatar → Paramètres → API → demande une clé (usage personnel), remplis le petit formulaire.
+   - Copie la « Clé d'API » (ou le « Jeton d'accès en lecture », les deux marchent).
+   - Vercel → ton projet → Settings → Environment Variables → ajoute :
+       Nom : TMDB_API_KEY     Valeur : ta clé
+   (Tant que la clé n'est pas là, la page Films & séries affiche juste un message d'explication.)
+
+3) GITHUB
+   - Envoie le contenu de ce dossier dans ton dépôt (Add file → Upload files), en gardant les dossiers.
+     Les fichiers du même nom sont remplacés.
+   - Supprime ensuite ces deux dossiers devenus inutiles (le swipe) :
+       app/(app)/decouvrir/
+       app/api/games/popular/
+     (Si tu oublies, ce n'est pas grave : /decouvrir renvoie de toute façon vers l'accueil.)
+   - Vercel republie tout seul. Si tu as ajouté la clé TMDB après, fais « Redeploy ».

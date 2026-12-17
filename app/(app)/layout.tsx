@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const links: NavLink[] = [
     { href: "/accueil", label: "Accueil", icon: "home", tab: true },
     { href: "/explorer", label: "Explorer", icon: "search", tab: true },
-    { href: "/decouvrir", label: "Découvrir", icon: "swipe", tab: true },
+    { href: "/ecrans", label: "Films & séries", short: "Écrans", icon: "screen", tab: true },
     { href: "/fil", label: "Fil d'amis", short: "Fil", icon: "feed" },
     { href: "/collection", label: "Ma collection", short: "Collection", icon: "lib", tab: true },
     { href: "/listes", label: "Listes", icon: "list" },

@@ -32,7 +32,7 @@ export default function SteamAndSound({ steamId, notice }: { steamId: string | n
       <section className={`${panel} flex flex-col gap-3`}>
         <h2 className="text-xl font-bold">Sons</h2>
         <label className="flex items-center justify-between gap-3">
-          <span><b>Petits sons</b><span className="block text-sm text-mute">Clics, swipe, étoiles, matchs</span></span>
+          <span><b>Petits sons</b><span className="block text-sm text-mute">Clics et étoiles</span></span>
           <input type="checkbox" checked={sound} onChange={(e) => { setSound(e.target.checked); setSoundOn(e.target.checked); if (e.target.checked) sfx.ok(); }} className="h-6 w-6 accent-violet-500" />
         </label>
       </section>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LayoutGroup, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
-/** Onglets du profil : Profil · Journal · Listes · Top 10 · Platines. */
+/** Onglets du profil : Profil · Journal · Listes · Films & séries · Top 10 · Platines. */
 export default function ProfileTabs({ handle, counts }: { handle: string; counts?: { journal?: number; lists?: number; tops?: number; platinum?: number } }) {
   const path = usePathname();
   const base = `/u/${handle}`;
@@ -12,6 +12,7 @@ export default function ProfileTabs({ handle, counts }: { handle: string; counts
     { href: base, label: "Profil" },
     { href: `${base}/journal`, label: "Journal", n: counts?.journal },
     { href: `${base}/listes`, label: "Listes", n: counts?.lists },
+    { href: `${base}/ecrans`, label: "🎬 Films & séries" },
     { href: `${base}/tops`, label: "Top 10", n: counts?.tops },
     { href: `${base}/platines`, label: "🏆 Platines", n: counts?.platinum },
   ];

@@ -17,5 +17,5 @@ export async function chooseHandle(_prev: { error: string }, form: FormData): Pr
     if (error.code === "23505") return { error: `@${handle} est déjà pris.` };
     return { error: `Impossible d'enregistrer ce @pseudo (${error.message}).` };
   }
-  redirect("/decouvrir");
+  redirect("/accueil");
 }

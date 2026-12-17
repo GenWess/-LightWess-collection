@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Lightwess Collection",
     short_name: "Lightwess",
     description: "Ta collection de jeux, tes notes et celles de tes amis.",
-    start_url: "/decouvrir",
+    start_url: "/accueil",
     display: "standalone",
     background_color: "#0b0a10",
     theme_color: "#0b0a10",

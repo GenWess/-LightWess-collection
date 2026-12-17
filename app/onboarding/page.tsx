@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Choisis ton @pseudo" };
 export default async function Page() {
   const { user, profile } = await getSessionProfile();
   if (!user) redirect("/connexion");
-  if (profile?.handle) redirect("/decouvrir");
+  if (profile?.handle) redirect("/accueil");
   const wanted = (user.user_metadata?.handle as string | undefined) ?? "";
   return (
     <AuthShell

@@ -99,9 +99,10 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
       </div>
 
       <div className="border-t border-line pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold">Ma note</span>
-          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} />
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold">Ma note <span className="text-sm font-normal text-mute">sur 5</span></span>
+          <StarInput value={rating ?? catAvg} onChange={setRating} label="Note globale" size={30} hint />
+          {rating == null && catAvg != null && <p className="text-xs text-mute">Calculée d&apos;après tes notes par catégorie. Touche les étoiles pour la changer.</p>}
         </div>
         <button type="button" onClick={() => setDetails((d) => !d)} className="mt-2 text-sm font-semibold text-violet-hi hover:underline">
           {details ? "Masquer le détail par catégorie" : "Noter par catégorie (graphismes, histoire…)"}
@@ -111,13 +112,13 @@ export default function GameEditor({ gameId, gameName, entry, topsUsed }: { game
             {CATEGORIES.map((c) => (
               <div key={c.key} className="flex flex-wrap items-center justify-between gap-x-3">
                 <span className="text-sm text-ink2">{c.label}</span>
-                <StarInput value={scores[c.key] ?? null} size={22} label={c.label}
+                <StarInput value={scores[c.key] ?? null} size={22} label={c.label} compact
                   onChange={(v) => setScores((s) => { const n = { ...s }; if (v == null) delete n[c.key]; else n[c.key] = v; return n; })} />
               </div>
             ))}
             <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-line pt-1">
               <span className="text-sm text-ink2">Difficulté <span className="text-faint">(1 = facile)</span></span>
-              <StarInput value={difficulty} onChange={setDifficulty} size={22} label="Difficulté" />
+              <StarInput value={difficulty} onChange={setDifficulty} size={22} label="Difficulté" compact />
             </div>
           </div>
         )}
