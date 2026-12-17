@@ -7,10 +7,13 @@ import Cover from "@/components/Cover";
 import { StarInput } from "@/components/Stars";
 import { btnGhost, btnPrimary } from "@/components/ui";
 import { parseBulk, parseLetterboxd, type BulkEntry } from "@/lib/bulk-parse";
-import { KIND, KINDS, type CardMedia, type Kind } from "@/lib/media";
+import { KIND, KINDS, MEDIA_STATUSES, type CardMedia, type Kind, type MediaStatus } from "@/lib/media";
 import { toast } from "@/lib/toast";
 
-type Row = BulkEntry & { id: number; cands: CardMedia[]; pick: number; on: boolean; state: "found" | "none" };
+type Row = BulkEntry & { id: number; cands: CardMedia[]; pick: number; on: boolean; state: "found" | "none"; status?: MediaStatus };
+/** « En cours » et « À jour » n'existent que pour les séries et les animés en épisodes. */
+const fitStatus = (s: MediaStatus, c?: CardMedia): MediaStatus => (c?.type === "movie" && (s === "en_cours" || s === "a_jour") ? "vu" : s);
+const STATUS_HINT: Record<MediaStatus, string> = { a_voir: "pas encore vus", en_cours: "en train de regarder", a_jour: "séries à jour, j'attends la suite", vu: "finis", abandonne: "lâchés en route" };
 type Source = "text" | "letterboxd" | "screen";
 
 const EXAMPLE = `Your Name 2016 9/10
@@ -38,7 +41,7 @@ const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full border px-4 text-s
 
 export default function BulkImport({ handle }: { handle: string }) {
   const [kind, setKind] = useState<Kind | "tout">("tout");
-  const [status, setStatus] = useState<"vu" | "a_voir">("vu");
+  const [status, setStatus] = useState<MediaStatus>("vu");
   const [source, setSource] = useState<Source>("text");
   const [text, setText] = useState("");
   const [lbEntries, setLbEntries] = useState<BulkEntry[]>([]);
@@ -118,7 +121,11 @@ export default function BulkImport({ handle }: { handle: string }) {
     setPhase("importing"); setProgress(0);
     const total = { added: 0, updated: 0, failed: 0 };
     for (let i = 0; i < chosen.length; i += 20) {
-      const items = chosen.slice(i, i + 20).map((r) => ({ type: r.cands[r.pick].type, tmdbId: r.cands[r.pick].tmdb_id, rating: status === "vu" ? r.rating : null, watched: r.watched ?? null, status }));
+      const items = chosen.slice(i, i + 20).map((r) => {
+        const c = r.cands[r.pick];
+        const st = fitStatus(r.status ?? status, c);
+        return { type: c.type, tmdbId: c.tmdb_id, rating: st === "a_voir" ? null : r.rating, watched: st === "vu" ? r.watched ?? null : null, status: st };
+      });
       const res = await fetch("/api/media/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) }).catch(() => null);
       const j = res?.ok ? await res.json().catch(() => null) : null;
       if (j) { total.added += j.added; total.updated += j.updated; total.failed += j.failed; } else total.failed += items.length;
@@ -152,10 +159,19 @@ export default function BulkImport({ handle }: { handle: string }) {
             <h2 className="text-xl font-bold">Vérifie avant d&apos;importer</h2>
             <p className="text-sm text-mute">{rows.length - missing} retrouvé{rows.length - missing > 1 ? "s" : ""}{missing ? ` · ${missing} pas trouvé${missing > 1 ? "s" : ""} (corrige le titre pour réessayer)` : ""}. Pas le bon ? Choisis dans « Autre choix ».</p>
           </div>
-          <button onClick={() => { setRows(null); setPhase("edit"); }} className="text-sm font-semibold text-mute hover:text-ink">← Modifier la liste</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-mute">Tout mettre en
+              <select value="" onChange={(e) => { const v = e.target.value as MediaStatus; if (!v) return; setStatus(v); setRows((rs) => rs!.map((x) => ({ ...x, status: undefined }))); }}
+                className="min-h-9 rounded-full border border-white/15 bg-night2 px-3 text-sm font-semibold text-ink focus:border-violet focus:outline-none">
+                <option value="">choisir…</option>
+                {MEDIA_STATUSES.map((x) => <option key={x.key} value={x.key}>{x.short}</option>)}
+              </select>
+            </label>
+            <button onClick={() => { setRows(null); setPhase("edit"); }} className="text-sm font-semibold text-mute hover:text-ink">← Modifier la liste</button>
+          </div>
         </div>
         <ul className="flex flex-col gap-2">
-          {rows.map((r) => <ReviewRow key={r.id} r={r} status={status}
+          {rows.map((r) => <ReviewRow key={r.id} r={r} status={r.status ?? status}
             onChange={(p) => setRows((rs) => rs!.map((x) => (x.id === r.id ? { ...x, ...p } : x)))} onRetry={(t) => retry(r.id, t)} />)}
         </ul>
         {/* Barre d'action toujours visible (pouce sur téléphone) */}
@@ -186,11 +202,15 @@ export default function BulkImport({ handle }: { handle: string }) {
           <button onClick={() => setKind("tout")} aria-pressed={kind === "tout"} className={chip(kind === "tout")}>Un peu de tout</button>
           {KINDS.map((k) => <button key={k.key} onClick={() => setKind(k.key)} aria-pressed={kind === k.key} className={chip(kind === k.key)}>{k.emoji} {k.label}</button>)}
         </div>
-        <p className="mb-2 mt-4 text-sm font-semibold text-ink2">Je les ai…</p>
-        <div className="flex gap-2">
-          <button onClick={() => setStatus("vu")} aria-pressed={status === "vu"} className={chip(status === "vu")}>✓ Déjà vus</button>
-          <button onClick={() => setStatus("a_voir")} aria-pressed={status === "a_voir"} className={chip(status === "a_voir")}>À voir</button>
+        <p className="mb-2 mt-4 text-sm font-semibold text-ink2">Où j&apos;en suis <span className="font-normal text-mute">(pour tout le lot, modifiable titre par titre ensuite)</span></p>
+        <div className="flex flex-wrap gap-2">
+          {MEDIA_STATUSES.map((x) => (
+            <button key={x.key} onClick={() => setStatus(x.key)} aria-pressed={status === x.key} title={STATUS_HINT[x.key]} className={chip(status === x.key)}>
+              {x.key === "vu" ? "✓ " : ""}{x.short}
+            </button>
+          ))}
         </div>
+        <p className="mt-2 text-xs text-mute">{STATUS_HINT[status]}{status === "en_cours" || status === "a_jour" ? " · les films de la liste seront mis en « Vu »" : ""}</p>
       </section>
 
       <section className="rounded-[26px] border border-line bg-card/80 p-4 sm:p-5">
@@ -262,8 +282,9 @@ export default function BulkImport({ handle }: { handle: string }) {
   );
 }
 
-function ReviewRow({ r, status, onChange, onRetry }: { r: Row; status: string; onChange: (p: Partial<Row>) => void; onRetry: (t: string) => void }) {
+function ReviewRow({ r, status: wanted, onChange, onRetry }: { r: Row; status: MediaStatus; onChange: (p: Partial<Row>) => void; onRetry: (t: string) => void }) {
   const c = r.cands[r.pick];
+  const status = fitStatus(wanted, c);
   const [fix, setFix] = useState(r.title);
   return (
     <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -280,7 +301,11 @@ function ReviewRow({ r, status, onChange, onRetry }: { r: Row; status: string; o
             <p className="truncate font-semibold">{c.title} <span className="font-normal text-mute">{c.year ?? ""}</span></p>
             <p className="truncate text-xs text-faint">{KIND[c.kind].emoji} {KIND[c.kind].one} · écrit « {r.raw.trim().slice(0, 60)} »</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              {status === "vu" && <StarInput value={r.rating} onChange={(v) => onChange({ rating: v })} size={17} label={`Note de ${c.title}`} compact />}
+              <select value={status} onChange={(e) => onChange({ status: e.target.value as MediaStatus })} aria-label={`Statut de ${c.title}`}
+                className={`min-h-8 rounded-full border px-3 text-xs font-semibold focus:border-violet focus:outline-none ${status === "vu" ? "border-ok/40 bg-ok/10 text-ok" : status === "abandonne" ? "border-no/40 bg-no/10 text-no" : "border-white/15 bg-night2 text-ink2"}`}>
+                {MEDIA_STATUSES.filter((x) => c.type === "tv" || !x.tvOnly).map((x) => <option key={x.key} value={x.key}>{x.short}</option>)}
+              </select>
+              {status !== "a_voir" && <StarInput value={r.rating} onChange={(v) => onChange({ rating: v })} size={17} label={`Note de ${c.title}`} compact />}
               {r.cands.length > 1 && (
                 <select value={r.pick} onChange={(e) => onChange({ pick: Number(e.target.value), on: true })} aria-label="Autre choix"
                   className="min-h-8 max-w-[220px] rounded-full border border-white/15 bg-night2 px-3 text-xs text-ink2 focus:border-violet focus:outline-none">

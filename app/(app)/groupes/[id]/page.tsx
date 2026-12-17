@@ -26,9 +26,12 @@ export default async function Page({ params }: Props) {
   const members = ((mem ?? []) as unknown as { role: "owner" | "admin" | "member"; joined_at: string; profile: MiniProfile }[]).filter((m) => m.profile);
   const ids = members.map((m) => m.profile.id);
 
-  const { data: rows } = ids.length
-    ? await supabase.from("user_games").select("user_id, status, rating, scores, playtime_hours, finished_on, updated_at, game:games(id,name,cover_url,banner_url,dominant_color,genres,release_year)").in("user_id", ids).limit(5000)
-    : { data: [] };
+  const [{ data: rows }, { data: mrows }] = ids.length
+    ? await Promise.all([
+      supabase.from("user_games").select("user_id, status, rating, scores, playtime_hours, finished_on, updated_at, game:games(id,name,cover_url,banner_url,dominant_color,genres,release_year)").in("user_id", ids).limit(5000),
+      supabase.from("user_media").select("user_id, status, rating, kind, updated_at, media:media(id,title,poster_url,backdrop_url,tmdb_type,runtime,episodes,release_year,genres)").in("user_id", ids).limit(5000),
+    ])
+    : [{ data: [] }, { data: [] }];
 
   // Discussion (80 derniers messages) et amis que je peux ajouter.
   const [{ data: msgs }, { data: fr }] = await Promise.all([
@@ -46,6 +49,7 @@ export default async function Page({ params }: Props) {
     group: group as GroupData["group"],
     meId: user!.id,
     members,
+    media: ((mrows ?? []) as unknown as GroupData["media"]).filter((m) => m.media),
     rows: (rows ?? []) as unknown as (Pick<UserGame, "user_id" | "status" | "rating" | "scores" | "playtime_hours" | "finished_on" | "updated_at"> & { game: Pick<Game, "id" | "name" | "cover_url" | "banner_url" | "dominant_color" | "genres" | "release_year"> })[],
   };
   return <GroupView data={data} />;

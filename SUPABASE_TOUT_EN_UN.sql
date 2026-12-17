@@ -1,5 +1,5 @@
 -- =====================================================================
--- LIGHTWESS COLLECTION — TOUT EN UN (mises à jour 007 à 011)
+-- LIGHTWESS COLLECTION — TOUT EN UN (mises à jour 007 à 012)
 -- Colle TOUT ce fichier dans Supabase → SQL Editor → New query → Run.
 -- On peut le lancer même si certaines parties ont déjà été faites : rien n'est cassé ni dupliqué.
 -- =====================================================================
@@ -242,3 +242,32 @@ create trigger media_kind_trg after update of kind on public.media
 -- Lightwess Collection : mise à jour 011 — dates de début / fin d'après les succès Steam
 -- =====================================================================
 alter table public.user_games add column if not exists steam_dates_checked boolean not null default false;
+
+
+-- =====================================================================
+-- Lightwess Collection : mise à jour 012 — classement films / séries / animés
+-- Uniquement des totaux par membre (jamais le détail). Mêmes règles que le classement des jeux :
+-- les membres en « Moi seul » n'apparaissent pas.
+-- =====================================================================
+create or replace function public.leaderboard_screens()
+returns table (id uuid, films bigint, series bigint, animes bigint, screen_minutes bigint, media_reviews bigint, media_rated bigint, media_avg numeric)
+language sql stable security definer set search_path = public as $$
+  select p.id,
+         count(um.id) filter (where um.kind = 'film'  and um.status = 'vu'),
+         count(um.id) filter (where um.kind = 'serie' and um.status in ('vu', 'a_jour')),
+         count(um.id) filter (where um.kind = 'anime' and um.status in ('vu', 'a_jour')),
+         coalesce(sum(case when um.status in ('vu', 'a_jour') then
+           case when m.tmdb_type = 'movie' then coalesce(m.runtime, 0) else coalesce(m.runtime, 0) * coalesce(m.episodes, 0) end
+         end), 0)::bigint,
+         count(um.id) filter (where coalesce(char_length(um.review), 0) + coalesce(char_length(um.spoiler_text), 0) > 0),
+         count(um.rating),
+         round(avg(um.rating), 2)
+  from profiles p
+  left join user_media um on um.user_id = p.id
+  left join media m on m.id = um.media_id
+  where p.handle is not null and not p.is_banned and p.collection_visibility <> 'private'
+    and auth.uid() is not null
+  group by p.id;
+$$;
+revoke all on function public.leaderboard_screens() from public, anon;
+grant execute on function public.leaderboard_screens() to authenticated;

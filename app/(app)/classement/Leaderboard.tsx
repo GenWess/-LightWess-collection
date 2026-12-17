@@ -4,12 +4,14 @@ import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
-import { CATS, badgesFor, nameClass, rank, type CatKey, type LeaderRow } from "@/lib/ranking";
+import { CATS, FAMILIES, badgesFor, nameClass, rank, type CatKey, type Family, type LeaderRow } from "@/lib/ranking";
 
 const MEDAL = ["#FFD45C", "#D8DEE9", "#E3955B"];
 
 export default function Leaderboard({ rows, meId }: { rows: LeaderRow[]; meId: string }) {
-  const [cat, setCat] = useState<CatKey>("hours");
+  const [family, setFamily] = useState<Family>("global");
+  const [cat, setCat] = useState<CatKey>("total");
+  const cats = CATS.filter((x) => x.family === family);
   const c = CATS.find((x) => x.key === cat)!;
   const list = useMemo(() => rank(rows, cat), [rows, cat]);
   const tiers = useMemo(() => new Map(rows.map((r) => [r.id, badgesFor(r.id, rows).nameTier])), [rows]);
@@ -21,9 +23,20 @@ export default function Leaderboard({ rows, meId }: { rows: LeaderRow[]; meId: s
 
   return (
     <div>
+      <LayoutGroup id="families">
+        <div className="mb-3 flex w-full rounded-full border border-white/10 bg-card p-1 sm:w-auto sm:max-w-md" role="tablist" aria-label="Univers">
+          {FAMILIES.map((f) => (
+            <button key={f.key} role="tab" aria-selected={family === f.key} onClick={() => { setFamily(f.key); setCat(CATS.find((x) => x.family === f.key)!.key); }}
+              className="relative min-h-11 flex-1 rounded-full px-3 text-sm font-semibold">
+              {family === f.key && <motion.span layoutId="fam-pill" className="absolute inset-0 rounded-full bg-violet" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <span className={`relative ${family === f.key ? "text-white" : "text-mute"}`}>{f.label}</span>
+            </button>
+          ))}
+        </div>
+      </LayoutGroup>
       <LayoutGroup id="cats">
-        <div className="-mx-1 mb-6 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Catégories">
-          {CATS.map((x) => (
+        <div className="no-scrollbar -mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Catégories">
+          {cats.map((x) => (
             <button key={x.key} role="tab" aria-selected={cat === x.key} onClick={() => setCat(x.key)}
               className="relative min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold">
               {cat === x.key && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
@@ -33,6 +46,7 @@ export default function Leaderboard({ rows, meId }: { rows: LeaderRow[]; meId: s
         </div>
       </LayoutGroup>
 
+      <p className="mb-5 text-xs text-mute">{c.hint}</p>
       {me && <p className="mb-5 rounded-2xl border border-violet/40 bg-violet/10 px-4 py-3 text-sm">Tu es <b>{me.pos}ᵉ</b> sur {list.length} · {c.unit(me[cat])}</p>}
 
       {!list.length ? (
@@ -81,7 +95,7 @@ export default function Leaderboard({ rows, meId }: { rows: LeaderRow[]; meId: s
           </motion.div>
         </AnimatePresence>
       )}
-      <p className="mt-6 text-xs text-faint">Les joueurs dont la collection est en « Moi seul » n&apos;apparaissent pas. Le 1ᵉʳ en heures de jeu a son pseudo en or, les autres meilleurs l&apos;ont en violet.</p>
+      <p className="mt-6 text-xs text-faint">Les membres dont la collection est en « Moi seul » n&apos;apparaissent pas. Le 1ᵉʳ en heures de jeu et le 1ᵉʳ « Touche-à-tout » ont leur pseudo en or, les autres meilleurs l&apos;ont en violet. Les heures devant l&apos;écran sont estimées d&apos;après la durée des films et des épisodes.</p>
     </div>
   );
 }

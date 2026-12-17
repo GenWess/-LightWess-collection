@@ -51,11 +51,12 @@ export default async function ProfilePage({ params }: Props) {
   ]);
 
   // Tout ce dont la page a besoin, chargé en même temps (page plus rapide).
-  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }, { count: topCount }, { data: mediaData }] = await Promise.all([
+  const [{ data: rowsData }, { data: mineData }, { count: listCount }, { data: lb }, { data: lbs }, { count: topCount }, { data: mediaData }] = await Promise.all([
     canView ? supabase.from("user_games").select("*, game:games(*)").eq("user_id", p.id).order("updated_at", { ascending: false }) : Promise.resolve({ data: [] }),
     !isMe && user && canView ? supabase.from("user_games").select("game_id").eq("user_id", user.id) : Promise.resolve({ data: [] as { game_id: string }[] }),
     supabase.from("lists").select("id", { count: "exact", head: true }).eq("user_id", p.id),
     supabase.rpc("leaderboard"),
+    supabase.rpc("leaderboard_screens"),
     supabase.from("tops").select("id", { count: "exact", head: true }).eq("user_id", p.id),
     // Films / séries / animés : tout pour soi (pour composer ses tops), seulement les tops pour les autres.
     canView
@@ -102,7 +103,7 @@ export default async function ProfilePage({ params }: Props) {
   const tile = (r: UserGame & { game: Game }, key?: string) => (isMe ? <GameTile key={key} game={r.game} entry={r} /> : <PeekTile key={key} row={r} owner={owner} />);
 
   // Badges et pseudo coloré, d'après le classement du site.
-  const { badges, nameTier } = badgesFor(p.id, normalize(lb ?? []));
+  const { badges, nameTier } = badgesFor(p.id, normalize(lb ?? [], lbs ?? []));
 
   // Petite bulle « joue à… / ensuite… ».
   const nowPlaying = playing.slice().sort((a, b) => b.updated_at.localeCompare(a.updated_at));
