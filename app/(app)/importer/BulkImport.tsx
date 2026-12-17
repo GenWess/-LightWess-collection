@@ -8,6 +8,7 @@ import { StarInput } from "@/components/Stars";
 import { btnGhost, btnPrimary } from "@/components/ui";
 import { parseBulk, parseLetterboxd, type BulkEntry } from "@/lib/bulk-parse";
 import { KIND, KINDS, MEDIA_STATUSES, type CardMedia, type Kind, type MediaStatus } from "@/lib/media";
+import { loadOcr } from "@/lib/ocr";
 import { toast } from "@/lib/toast";
 
 type Row = BulkEntry & { id: number; cands: CardMedia[]; pick: number; on: boolean; state: "found" | "none"; status?: MediaStatus };
@@ -22,20 +23,6 @@ Le Voyage de Chihiro 5★
 Perfect Blue 1997 ★★★★½
 Frieren 10/10
 Arcane`;
-
-declare global { interface Window { Tesseract?: { recognize: (img: File, lang: string, opts?: { logger?: (m: { status: string; progress: number }) => void }) => Promise<{ data: { text: string } }> } } }
-
-/** Lecture de texte dans une image, directement dans le navigateur (rien n'est envoyé ailleurs que chez le fournisseur du moteur). */
-async function loadOcr() {
-  if (window.Tesseract) return window.Tesseract;
-  await new Promise<void>((res, rej) => {
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    s.onload = () => res(); s.onerror = () => rej(new Error("ocr"));
-    document.head.appendChild(s);
-  });
-  return window.Tesseract!;
-}
 
 const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition ${on ? "border-transparent bg-ink text-night" : "border-white/15 text-ink2 hover:bg-white/5"}`;
 

@@ -1,8 +1,6 @@
-LIGHTWESS COLLECTION — classements films/séries/animés, stats écrans des groupes, statuts dans l'import en vrac
+LIGHTWESS COLLECTION — import en vrac des jeux + avis des films/séries/animés en un clic
 
-1) SUPABASE → SQL Editor → New query
-   Colle TOUT le fichier SUPABASE_TOUT_EN_UN.sql → Run.
-   (Il contient tout depuis les films, y compris le nouveau classement. On peut le relancer sans risque.)
+Rien à faire dans Supabase cette fois.
 
-2) GITHUB → Add file → Upload files
-   Glisse TOUT ce qu'il y a DANS ce dossier (pas le dossier lui-même) → Commit changes.
+GITHUB → Add file → Upload files
+Glisse TOUT ce qu'il y a DANS ce dossier (pas le dossier lui-même) → Commit changes.

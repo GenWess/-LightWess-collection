@@ -46,7 +46,10 @@ export default async function Jeux({ searchParams }: { searchParams: Promise<{ q
     <div className="fade-up">
       <div className="mb-4">
         <p className="text-sm font-semibold text-mute">Tout le catalogue, toutes les plateformes</p>
-        <h1 className="text-[clamp(28px,4vw,40px)] font-bold leading-tight">🎮 Jeux vidéo</h1>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-[clamp(28px,4vw,40px)] font-bold leading-tight">🎮 Jeux vidéo</h1>
+          <Link href="/importer?type=jeux" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold transition hover:bg-white/10">📥 Importer en vrac</Link>
+        </div>
       </div>
       <QuickSearch mode="games" placeholder="Elden Ring, Zelda, Hades, Final Fantasy…" />
       {sp.erreur && <p className="mt-4 rounded-2xl border border-no/30 bg-no/10 px-4 py-3 text-sm">Impossible d&apos;ouvrir ce jeu pour l&apos;instant. Réessaie dans un moment.</p>}

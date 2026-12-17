@@ -64,7 +64,12 @@ export const CATEGORIES: { key: string; label: string }[] = [
   { key: "duree", label: "Durée de vie" },
 ];
 
-export const PLATFORMS = ["PC", "PlayStation 5", "PlayStation 4", "Xbox Series", "Xbox One", "Switch", "Switch 2", "Steam Deck", "Mobile", "Autre"];
+export const PLATFORMS = [
+  "PC", "PlayStation 5", "PlayStation 4", "Xbox Series", "Xbox One", "Switch", "Switch 2", "Steam Deck", "Mobile",
+  // Rétro
+  "PlayStation 3", "PlayStation 2", "PlayStation 1", "PSP", "PS Vita", "Xbox 360", "Xbox", "Wii U", "Wii", "GameCube", "Nintendo 64",
+  "Super Nintendo", "NES", "3DS", "DS", "Game Boy Advance", "Game Boy", "Mega Drive", "Dreamcast", "Saturn", "Autre",
+];
 
 /** Couleur de repli stable à partir d'un texte (quand le jeu n'a pas encore de couleur). */
 export function colorFromText(s: string): string {

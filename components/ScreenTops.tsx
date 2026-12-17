@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Poster } from "./MediaCard";
+import MediaPeek, { type MediaEntry, type PeekMedia } from "./MediaPeek";
+import type { MiniProfile } from "@/lib/types";
 import Sheet from "./Sheet";
 import { Stars } from "./Stars";
 import { input } from "./ui";
@@ -12,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
 import { KIND, KINDS, KIND_PATH, MEDIA_STATUS_LABEL, type Kind, type Media, type MediaStatus } from "@/lib/media";
 
-export type TopItem = Media & { rating: number | null };
+export type TopItem = Media & { rating: number | null; entry?: MediaEntry };
 export type Candidate = { media: Media; rating: number | null; status: MediaStatus };
 type Show = Record<Kind, boolean>;
 const COL: Record<Kind, string> = { film: "show_top_film", serie: "show_top_serie", anime: "show_top_anime" };
@@ -21,13 +23,17 @@ const COL: Record<Kind, string> = { film: "show_top_film", serie: "show_top_seri
  * Les tops Films / Séries / Animés du profil, en widgets.
  * Sur son propre profil : l'œil ouvert = tout le monde le voit, l'œil barré = caché aux autres.
  */
-export default function ScreenTops({ mine, handle, show: initialShow, tops: initialTops, candidates, link = true }: {
+export default function ScreenTops({ mine, handle, show: initialShow, tops: initialTops, candidates, link = true, owner }: {
+  /** Sur le profil de quelqu'un d'autre : toucher un titre ouvre son avis sans quitter la page. */
+  owner?: MiniProfile;
   link?: boolean; mine: boolean; handle: string; show: Show; tops: Record<Kind, (TopItem | null)[]>; candidates?: Record<Kind, Candidate[]>;
 }) {
   const router = useRouter();
   const [show, setShow] = useState(initialShow);
   const [tops, setTops] = useState(initialTops);
   const [editing, setEditing] = useState<Kind | null>(null);
+  const [peek, setPeek] = useState<PeekMedia | null>(null);
+  const onPeek = !mine && owner ? (m: TopItem) => m.entry && setPeek({ media: m, entry: m.entry }) : undefined;
   useEffect(() => setTops(initialTops), [initialTops]);
   useEffect(() => setShow(initialShow), [initialShow]);
 
@@ -75,10 +81,11 @@ export default function ScreenTops({ mine, handle, show: initialShow, tops: init
         {kinds.map((k, i) => (
           <motion.div key={k} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06, type: "spring", stiffness: 300, damping: 28 }}
             className="w-[86%] shrink-0 snap-start sm:w-[400px] lg:w-auto">
-            <Widget kind={k} items={tops[k]} mine={mine} visible={show[k]} handle={handle} onToggle={() => toggle(k)} onEdit={() => setEditing(k)} />
+            <Widget kind={k} items={tops[k]} mine={mine} visible={show[k]} handle={handle} onToggle={() => toggle(k)} onEdit={() => setEditing(k)} onPeek={onPeek} />
           </motion.div>
         ))}
       </div>
+      {owner && !mine && <MediaPeek item={peek} owner={owner} onClose={() => setPeek(null)} />}
       {mine && candidates && editing && (
         <Picker kind={editing} items={tops[editing]} candidates={candidates[editing]} onClose={() => setEditing(null)} onAssign={(rank, m) => assign(editing, rank, m)} />
       )}
@@ -95,9 +102,14 @@ function Eye({ open }: { open: boolean }) {
   );
 }
 
-function Widget({ kind, items, mine, visible, handle, onToggle, onEdit }: {
-  kind: Kind; items: (TopItem | null)[]; mine: boolean; visible: boolean; handle: string; onToggle: () => void; onEdit: () => void;
+function Widget({ kind, items, mine, visible, handle, onToggle, onEdit, onPeek }: {
+  kind: Kind; items: (TopItem | null)[]; mine: boolean; visible: boolean; handle: string; onToggle: () => void; onEdit: () => void; onPeek?: (m: TopItem) => void;
 }) {
+  // Lien vers la fiche (son propre profil) ou ouverture de l'avis sur place (profil d'un autre).
+  const Open = ({ m, className, children }: { m: TopItem; className: string; children: React.ReactNode }) =>
+    onPeek && m.entry
+      ? <button type="button" onClick={() => onPeek(m)} className={`${className} w-full text-left`} aria-label={`Voir l'avis sur ${m.title}`}>{children}</button>
+      : <Link href={href(m)} className={className}>{children}</Link>;
   const k = KIND[kind];
   const first = items[0] ?? items.find(Boolean) ?? null;
   const rest = items.slice(1);
@@ -141,26 +153,26 @@ function Widget({ kind, items, mine, visible, handle, onToggle, onEdit }: {
       ) : (
         <div className="mt-4 grid flex-1 grid-cols-[42%_1fr] gap-3">
           {items[0] ? (
-            <Link href={href(items[0])} className="group relative block self-start">
+            <Open m={items[0]} className="group relative block self-start">
               <Poster m={items[0]} fs={22} className="shadow-[0_16px_30px_-14px_rgba(0,0,0,.9)] ring-2 ring-[#FFD45C]/70 transition group-hover:-translate-y-1">
                 <span className="absolute left-1.5 top-1.5 z-[2] grid h-7 w-7 place-items-center rounded-full bg-[#FFD45C] font-display text-sm font-bold text-night">1</span>
               </Poster>
               <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-tight">{items[0].title}</p>
               {items[0].rating != null && <Stars value={Number(items[0].rating)} size={11} />}
-            </Link>
+            </Open>
           ) : <EmptySlot n={1} mine={mine} onEdit={onEdit} tall />}
           <ol className="flex min-w-0 flex-col gap-1.5">
             {rest.map((m, i) => (
               <li key={i}>
                 {m ? (
-                  <Link href={href(m)} className="flex items-center gap-2 rounded-xl p-1 transition hover:bg-white/10">
+                  <Open m={m} className="flex items-center gap-2 rounded-xl p-1 transition hover:bg-white/10 active:scale-[.98]">
                     <span className="w-4 shrink-0 text-center font-display text-sm font-bold text-mute">{i + 2}</span>
                     <Poster m={m} fs={6} className="w-9 shrink-0 rounded-md" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold leading-tight">{m.title}</span>
                       {m.rating != null ? <Stars value={Number(m.rating)} size={10} /> : <span className="text-[11px] text-faint">{m.release_year}</span>}
                     </span>
-                  </Link>
+                  </Open>
                 ) : <EmptySlot n={i + 2} mine={mine} onEdit={onEdit} />}
               </li>
             ))}

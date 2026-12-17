@@ -11,6 +11,7 @@ import ProfileTabs from "@/components/ProfileTabs";
 import GameBrowser from "@/components/GameBrowser";
 import PeekTile from "@/components/GamePeek";
 import ScreenTops, { type Candidate, type TopItem } from "@/components/ScreenTops";
+import type { MediaEntry } from "@/components/MediaPeek";
 import { KINDS, type Kind, type Media, type UserMedia } from "@/lib/media";
 import { panel } from "@/components/ui";
 import { badgesFor, nameClass, normalize } from "@/lib/ranking";
@@ -60,14 +61,14 @@ export default async function ProfilePage({ params }: Props) {
     supabase.from("tops").select("id", { count: "exact", head: true }).eq("user_id", p.id),
     // Films / séries / animés : tout pour soi (pour composer ses tops), seulement les tops pour les autres.
     canView
-      ? (isMe ? supabase.from("user_media").select("rating, status, top_rank, kind, media:media(*)").eq("user_id", p.id).neq("status", "a_voir")
-        : supabase.from("user_media").select("rating, status, top_rank, kind, media:media(*)").eq("user_id", p.id).not("top_rank", "is", null))
+      ? (isMe ? supabase.from("user_media").select("rating, status, top_rank, kind, scores, review, spoiler_text, has_spoilers, watched_on, started_on, platform, media:media(*)").eq("user_id", p.id).neq("status", "a_voir")
+        : supabase.from("user_media").select("rating, status, top_rank, kind, scores, review, spoiler_text, has_spoilers, watched_on, started_on, platform, media:media(*)").eq("user_id", p.id).not("top_rank", "is", null))
       : Promise.resolve({ data: [] }),
   ]);
-  const mediaRows = ((mediaData ?? []) as unknown as (Pick<UserMedia, "rating" | "status" | "top_rank" | "kind"> & { media: Media | null })[]).filter((r) => r.media);
+  const mediaRows = ((mediaData ?? []) as unknown as (MediaEntry & Pick<UserMedia, "kind"> & { media: Media | null })[]).filter((r) => r.media);
   const screenTops = Object.fromEntries(KINDS.map(({ key }) => [key, [1, 2, 3, 4, 5].map((n) => {
     const r = mediaRows.find((x) => x.kind === key && x.top_rank === n);
-    return r ? ({ ...r.media!, rating: r.rating != null ? Number(r.rating) : null } as TopItem) : null;
+    return r ? ({ ...r.media!, rating: r.rating != null ? Number(r.rating) : null, entry: { status: r.status, rating: r.rating, scores: r.scores ?? {}, review: r.review, spoiler_text: r.spoiler_text, has_spoilers: r.has_spoilers, watched_on: r.watched_on, started_on: r.started_on, platform: r.platform, top_rank: r.top_rank } } as TopItem) : null;
   })])) as Record<Kind, (TopItem | null)[]>;
   const screenCandidates = isMe ? (Object.fromEntries(KINDS.map(({ key }) => [key, mediaRows.filter((r) => r.kind === key).map((r) => ({ media: r.media!, rating: r.rating != null ? Number(r.rating) : null, status: r.status }))])) as Record<Kind, Candidate[]>) : undefined;
   const screenShow = { film: p.show_top_film !== false, serie: p.show_top_serie !== false, anime: p.show_top_anime !== false };
@@ -193,7 +194,7 @@ export default async function ProfilePage({ params }: Props) {
             </section>
           )}
 
-          <ScreenTops mine={isMe} handle={p.handle!} show={screenShow} tops={screenTops} candidates={screenCandidates} />
+          <ScreenTops mine={isMe} handle={p.handle!} show={screenShow} tops={screenTops} candidates={screenCandidates} owner={owner} />
 
           {(platinum.length > 0 || isMe) && (
             <section className="mt-6">

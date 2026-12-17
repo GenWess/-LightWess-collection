@@ -4,10 +4,12 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Poster } from "@/components/MediaCard";
+import MediaPeek, { type PeekMedia } from "@/components/MediaPeek";
+import type { MiniProfile } from "@/lib/types";
 import { btnGhost, input } from "@/components/ui";
 import { KINDS, MEDIA_STATUSES, MEDIA_STATUS_LABEL, type Kind, type Media, type MediaStatus, type UserMedia } from "@/lib/media";
 
-export type ShelfRow = Pick<UserMedia, "id" | "status" | "rating" | "watched_on" | "updated_at" | "platform"> & { media: Media };
+export type ShelfRow = Pick<UserMedia, "id" | "status" | "rating" | "watched_on" | "started_on" | "updated_at" | "platform" | "top_rank" | "scores" | "review" | "spoiler_text" | "has_spoilers"> & { media: Media };
 
 const SORTS: Record<string, { label: string; fn: (a: ShelfRow, b: ShelfRow) => number }> = {
   recent: { label: "Modifiés récemment", fn: (a, b) => b.updated_at.localeCompare(a.updated_at) },
@@ -21,7 +23,9 @@ const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full border px-4 text-s
 const PAGE = 48;
 
 /** Toute la vidéothèque d'un membre, avec filtres. */
-export default function MediaShelf({ rows, initialKind, from }: { rows: ShelfRow[]; initialKind: Kind | "tous"; from?: string }) {
+export default function MediaShelf({ rows, initialKind, owner }: { rows: ShelfRow[]; initialKind: Kind | "tous"; owner?: MiniProfile }) {
+  // Sur le profil de quelqu'un d'autre, toucher une affiche ouvre son avis sur place.
+  const [peek, setPeek] = useState<PeekMedia | null>(null);
   const [kind, setKind] = useState<Kind | "tous">(initialKind);
   const [status, setStatus] = useState<MediaStatus | "tous">("tous");
   const [q, setQ] = useState("");
@@ -59,6 +63,7 @@ export default function MediaShelf({ rows, initialKind, from }: { rows: ShelfRow
         </select>
       </div>
 
+      {owner && <MediaPeek item={peek} owner={owner} onClose={() => setPeek(null)} />}
       {list.length ? (
         <>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-5 lg:grid-cols-5 xl:grid-cols-6">
@@ -66,7 +71,8 @@ export default function MediaShelf({ rows, initialKind, from }: { rows: ShelfRow
               {list.slice(0, limit).map((r, i) => (
                 <motion.div key={r.id} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
                   transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 18) * 0.01 }}>
-                  <Link href={`/ecran/${r.media.id}${from ? `?de=${encodeURIComponent(from)}` : ""}`} className="group block min-w-0">
+                  <Link href={`/ecran/${r.media.id}${owner ? `?de=${encodeURIComponent(owner.handle ?? "")}` : ""}`} className="group block min-w-0"
+                    onClick={(e) => { if (!owner) return; e.preventDefault(); setPeek({ media: r.media, entry: { ...r, scores: r.scores ?? {} } }); }}>
                     <Poster m={r.media} className="shadow-[0_18px_30px_-18px_rgba(0,0,0,.85)] transition group-hover:-translate-y-1">
                       <span className="absolute left-1.5 top-1.5 z-[2] rounded-lg bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur sm:text-[11px]">{MEDIA_STATUS_LABEL[r.status]}</span>
                       {r.rating != null && <span className="absolute bottom-1.5 right-1.5 z-[2] rounded-lg bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-[#FFD45C] backdrop-blur sm:text-[11px]">★ {Number(r.rating).toFixed(1).replace(".", ",")}</span>}
